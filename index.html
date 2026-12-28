@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="academic-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Devesh Bhaskaran</title>
+  <meta name="description" content="Precision analogue and mixed-signal circuit design. MSc student at Imperial College London, previously at Analog Devices. Seeking PhD positions for 2027.">
+  <meta property="og:title" content="Devesh Bhaskaran">
+  <meta property="og:description" content="Precision analogue and mixed-signal circuit design. MSc student at Imperial College London, previously at Analog Devices. Seeking PhD positions for 2027.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://devesh-b.github.io/">
+  <meta property="og:image" content="https://devesh-b.github.io/assets/img/prof_pic.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Devesh Bhaskaran">
+  <meta name="twitter:description" content="Precision analogue and mixed-signal circuit design. MSc student at Imperial College London, previously at Analog Devices. Seeking PhD positions for 2027.">
+  <meta name="twitter:image" content="https://devesh-b.github.io/assets/img/prof_pic.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232C3E50'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18' font-family='Georgia%2Cserif' fill='white' font-weight='600'%3ED%3C/text%3E%3C/svg%3E">
+
+  <!-- Anti-FOUC: set theme before paint -->
+  <script>
+    (function () {
+      var s = localStorage.getItem('db-theme');
+      var t = s === 'light' ? 'academic-light' : 'academic-dark';
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.setAttribute('data-color-scheme', t === 'academic-dark' ? 'dark' : 'light');
+    })();
+  </script>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+  <link rel="alternate" type="application/atom+xml" title="Devesh Bhaskaran" href="data:text/xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPGZlZWQgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDUvQXRvbSI+CiAgPHRpdGxlPkRldmVzaCBCaGFza2FyYW48L3RpdGxlPgogIDxzdWJ0aXRsZT5QcmVjaXNpb24gYW5hbG9ndWUgYW5kIG1peGVkLXNpZ25hbCBjaXJjdWl0IGRlc2lnbi4gTVNjIHN0dWRlbnQgYXQgSW1wZXJpYWwgQ29sbGVnZSBMb25kb24sIHByZXZpb3VzbHkgYXQgQW5hbG9nIERldmljZXMuIFNlZWtpbmcgUGhEIHBvc2l0aW9ucyBmb3IgMjAyNy48L3N1YnRpdGxlPgogIDxsaW5rIGhyZWY9Imh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvL2ZlZWQueG1sIiByZWw9InNlbGYiIHR5cGU9ImFwcGxpY2F0aW9uL2F0b20reG1sIi8+CiAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vIi8+CiAgPHVwZGF0ZWQ+MjAyNi0xMi0yOFQwMDowMDowMFo8L3VwZGF0ZWQ+CiAgPGlkPmh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvLzwvaWQ+CiAgPGF1dGhvcj4KICAgIDxuYW1lPkRldmVzaCBCaGFza2FyYW48L25hbWU+CiAgPC9hdXRob3I+CiAgCiAgPGVudHJ5PgogICAgPHRpdGxlPkN1cnJlbnQtbW9kZSBvcC1hbXBzOiBnZXR0aW5nIGFyb3VuZCB0aGUgZ2Fpbi1iYW5kd2lkdGggbGltaXQ8L3RpdGxlPgogICAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0yOC1jdXJyZW50LWZlZWRiYWNrLW9wLWFtcHMvIi8+CiAgICA8aWQ+aHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0yOC1jdXJyZW50LWZlZWRiYWNrLW9wLWFtcHMvPC9pZD4KICAgIDx1cGRhdGVkPjIwMjYtMTItMjhUMDA6MDA6MDBaPC91cGRhdGVkPgogICAgCiAgICA8c3VtbWFyeT5XaHkgYSB2b2x0YWdlLWZlZWRiYWNrIG9wLWFtcCB0cmFkZXMgYmFuZHdpZHRoIGZvciBnYWluLCBob3cgYSBjdXJyZW50LWZlZWRiYWNrIG9wLWFtcCBsYXJnZWx5IGF2b2lkcyB0aGF0IHRyYWRlLCBhbmQgd2hhdCB5b3UgZ2l2ZSB1cCBpbiByZXR1cm4uPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFtcGxpZmllcnMiLz4KICAgIAogICAgCiAgPC9lbnRyeT4KICAKICA8ZW50cnk+CiAgICA8dGl0bGU+RnJvbSBoZWFydGJlYXRzIHRvIGEgbnVtYmVyOiB3aGF0IFJNU1NEIG1lYXN1cmVzIGFuZCB3aGF0IGNhbiBnbyB3cm9uZzwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEyLTE2LWhlYXJ0LXJhdGUtdmFyaWFiaWxpdHktcm1zc2QvIi8+CiAgICA8aWQ+aHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0xNi1oZWFydC1yYXRlLXZhcmlhYmlsaXR5LXJtc3NkLzwvaWQ+CiAgICA8dXBkYXRlZD4yMDI2LTEyLTE2VDAwOjAwOjAwWjwvdXBkYXRlZD4KICAgIAogICAgPHN1bW1hcnk+SGVhcnQgcmF0ZSB2YXJpYWJpbGl0eSBpcyBjb21wdXRlZCBmcm9tIHRoZSB0aW1pbmcgb2YgaW5kaXZpZHVhbCBoZWFydGJlYXRzLiBBIGxvb2sgYXQgdGhlIHNpZ25hbCBjaGFpbiBiZWhpbmQgb25lIGNvbW1vbiBtZXRyaWMsIFJNU1NELCBhbmQgYXQgd2hhdCBwdWJsaXNoZWQgdmFsaWRhdGlvbiBzdHVkaWVzIHNheSBhYm91dCBob3cgd2VsbCBzZW5zb3JzIG1lYXN1cmUgaXQuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09InNlbnNpbmciLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09IndlYXJhYmxlcyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0ic2lnbmFscyIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAogIDxlbnRyeT4KICAgIDx0aXRsZT5XaGVyZSBhIFNBUiBBREMgc3BlbmRzIGl0cyBlbmVyZ3k8L3RpdGxlPgogICAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMS0xOC1zYXItYWRjLWVuZXJneS8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTExLTE4LXNhci1hZGMtZW5lcmd5LzwvaWQ+CiAgICA8dXBkYXRlZD4yMDI2LTExLTE4VDAwOjAwOjAwWjwvdXBkYXRlZD4KICAgIAogICAgPHN1bW1hcnk+SG93IGEgc3VjY2Vzc2l2ZS1hcHByb3hpbWF0aW9uIEFEQyB3b3Jrcywgd2h5IGl0IHN1aXRzIHNsb3cgbG93LXBvd2VyIHNlbnNvciBpbnRlcmZhY2VzLCBhbmQgaG93IGNhcGFjaXRvciBzd2l0Y2hpbmcgc2NoZW1lcywgcmVkdW5kYW5jeSBhbmQgY29tcGFyYXRvciBjaG9pY2UgY3V0IHRoZSBlbmVyZ3kgcGVyIGNvbnZlcnNpb24uPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09IkFEQyIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAogIDxlbnRyeT4KICAgIDx0aXRsZT5DaG9wcGVyIHN0YWJpbGlzYXRpb246IGhvdyBwcmVjaXNpb24gYW1wbGlmaWVycyBnZXQgYXJvdW5kIDEvZiBub2lzZTwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEwLTE0LWNob3BwZXItc3RhYmlsaXNhdGlvbi8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEwLTE0LWNob3BwZXItc3RhYmlsaXNhdGlvbi88L2lkPgogICAgPHVwZGF0ZWQ+MjAyNi0xMC0xNFQwMDowMDowMFo8L3VwZGF0ZWQ+CiAgICAKICAgIDxzdW1tYXJ5PkEgdHV0b3JpYWwgb24gY2hvcHBlci1zdGFiaWxpc2VkIGFtcGxpZmllcnM6IHdoeSBzbG93LCBzbWFsbCBzaWduYWxzIGFyZSBoYXJkIGZvciBDTU9TLCBob3cgY2hvcHBpbmcgbW92ZXMgdGhlIHByb2JsZW0gb3V0IG9mIHRoZSB3YXksIGFuZCB3aGF0IGl0IGNvc3RzIGluIHJpcHBsZSwgYmFuZHdpZHRoIGFuZCBpbnB1dCBpbXBlZGFuY2UuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFtcGxpZmllcnMiLz4KICAgIAogICAgCiAgPC9lbnRyeT4KICAKICA8ZW50cnk+CiAgICA8dGl0bGU+U0FUQ09NIHRyYW5zY2VpdmVycyDigJQgaG93IHRoZXkgd29yayBhbmQgd2hlcmUgdGhlIGhhcmQgcHJvYmxlbXMgYXJlPC90aXRsZT4KICAgIDxsaW5rIGhyZWY9Imh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvL3Bvc3RzLzIwMjUtMDUtMDEtc2F0Y29tLXRyYW5zY2VpdmVycy8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI1LTA1LTAxLXNhdGNvbS10cmFuc2NlaXZlcnMvPC9pZD4KICAgIDx1cGRhdGVkPjIwMjUtMDUtMDFUMDA6MDA6MDBaPC91cGRhdGVkPgogICAgCiAgICA8c3VtbWFyeT5BIHRlY2huaWNhbCBvdmVydmlldyBvZiBzYXRlbGxpdGUgY29tbXVuaWNhdGlvbiB0cmFuc2NlaXZlciBhcmNoaXRlY3R1cmUsIHdpdGggYSBmb2N1cyBvbiBLYS1iYW5kIHN5c3RlbXMgYW5kIHRoZSBvcGVuIElDIGRlc2lnbiBwcm9ibGVtcyB0aGF0IHN0aWxsIGRvbiYjMzk7dCBoYXZlIGNsZWFuIGFuc3dlcnMuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09IlJGIi8+CiAgICAKICAgIDxjYXRlZ29yeSB0ZXJtPSJTQVRDT00iLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImNpcmN1aXRzIi8+CiAgICAKICAgIDxjYXRlZ29yeSB0ZXJtPSJyZXNlYXJjaCIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAo8L2ZlZWQ+">
+  <link rel="canonical" href="https://devesh-b.github.io/">
+  <meta name="theme-color" content="#F0EEE8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Devesh Bhaskaran",
+    "url": "https://devesh-b.github.io/",
+    "email": "deveshbhaskaran@gmail.com",
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "Imperial College London"},
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "PES University"},
+    "sameAs": [
+      "https://github.com/devesh-b",
+      "https://www.linkedin.com/in/devesh-bhaskaran",
+      "https://scholar.google.com/citations?user=gabaBU8AAAAJ"
+    ]
+  }
+  </script>
+  
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+  .hero-art-img { background-image: url(/assets/hero-die-dark-u7eakyyi.webp); }
+  [data-theme="academic-light"] .hero-art-img { background-image: url(/assets/hero-die-light-CZcdoGcT.webp); }
+  .contact-art { background-image: url(/assets/hero-die-dark-sm-CAuoZpBD.webp); }
+  [data-theme="academic-light"] .contact-art { background-image: url(/assets/hero-die-light-sm-CnApPlzo.webp); }
+  @media (max-width: 700px) {
+    .hero-art-img { background-image: url(/assets/hero-die-dark-sm-CAuoZpBD.webp); }
+    [data-theme="academic-light"] .hero-art-img { background-image: url(/assets/hero-die-light-sm-CnApPlzo.webp); }
+  }
+</style>
+
+  <link rel="stylesheet" crossorigin href="/assets/syntax-BM6jupKB.css">
+</head>
+<body class="min-h-screen bg-base-100 text-base-content antialiased">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+<script>
+(function () {
+  var c = document.getElementById('backdrop'), x = c.getContext('2d');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W, H, stars = [], t = 0;
+  function size() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    stars = [];
+    for (var i = 0, n = Math.min(70, W * H / 16000); i < n; i++)
+      stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() + 0.2, v: Math.random() * 0.1 + 0.02 });
+  }
+  function frame() {
+    var dark = document.documentElement.getAttribute('data-color-scheme') === 'dark';
+    var ink = dark ? '#9db8d6' : '#3b4a66';
+    t += 0.008;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = ink;
+    var base = dark ? 0.35 : 0.18;
+    stars.forEach(function (s) {
+      if (!still) s.y -= s.v;
+      if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; }
+      var quiet = Math.max(0, s.x / W - 0.5) * Math.max(0, 0.5 - s.y / H) * 4;
+      x.globalAlpha = base * (1 - 0.85 * Math.min(1, quiet * 1.6));
+      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.3); x.fill();
+    });
+    x.globalAlpha = 1;
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', function () { size(); if (still) frame(); });
+  frame();
+
+  document.addEventListener('DOMContentLoaded', function () {
+  // Home: signal pulses along the traces of the hero artwork, parallax, pointer light, timeline fill.
+  var pc = document.getElementById('pulses'), data = document.getElementById('hero-paths');
+  if (pc && data) {
+    var D = JSON.parse(data.textContent), cam = D.cam, px = pc.getContext('2d'), hero = pc.closest('.db-hero'), move = pc.parentNode;
+    var cp = Math.cos(cam.p), sp = Math.sin(cam.p), PW, PH, dpr, live = [], seen = true, last = 0, mx = 0, my = 0, tx = 0, ty = 0;
+    function fit() { dpr = Math.min(devicePixelRatio || 1, 2); PW = pc.clientWidth; PH = pc.clientHeight; pc.width = PW * dpr; pc.height = PH * dpr; px.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function proj(X, Y) {
+      var vx = X - cam.c[0], vy = Y - cam.c[1], vz = 0.03 - cam.c[2], zc = vy * cp - vz * sp, yc = vy * sp + vz * cp;
+      var u = cam.f * vx / zc, v = cam.f * yc / zc * cam.a, s = Math.max(PW / cam.a, PH), iw = s * cam.a;
+      return [(PW - iw) / 2 + (u + 1) / 2 * iw, (PH - s) / 2 + (1 - v) / 2 * s, zc];
+    }
+    // Longer traces carry more traffic, so the eye finds the pulses on the main buses.
+    var total = 0, due = 0, lens = D.paths.map(function (q) { var l = Math.hypot(q[2] - q[0], q[3] - q[1]); total += l; return l; });
+    function spawn() {
+      var r = Math.random() * total, i = 0;
+      while (i < lens.length - 1 && (r -= lens[i]) > 0) i++;
+      var q = D.paths[i], rev = Math.random() < 0.5;
+      live.push({ q: rev ? [q[2], q[3], q[0], q[1]] : q, len: lens[i], s: 0, v: 1.7 + Math.random() * 2.1 });
+    }
+    function pulses(now) {
+      var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      tx += (mx - tx) * 0.05; ty += (my - ty) * 0.05;
+      move.style.transform = 'translate3d(' + (-tx * 14).toFixed(2) + 'px,' + (scrollY * 0.28 - ty * 8).toFixed(2) + 'px,0)';
+      px.clearRect(0, 0, PW, PH);
+      if (seen) {
+        due -= dt;
+        if (due <= 0 && live.length < (PW < 700 ? 6 : 10)) { spawn(); due = 0.15 + Math.random() * 0.45; }
+        var dark = document.documentElement.getAttribute('data-color-scheme') === 'dark', rgb = dark ? '225,238,255' : '44,62,80';
+        px.lineCap = 'round';
+        live = live.filter(function (p) {
+          p.s += p.v * dt;
+          var tail = 2.6, a = Math.max(0, p.s - tail) / p.len, b = Math.min(1, p.s / p.len);
+          if (a >= 1) return false;
+          var q = p.q, A = proj(q[0] + (q[2] - q[0]) * a, q[1] + (q[3] - q[1]) * a), B = proj(q[0] + (q[2] - q[0]) * b, q[1] + (q[3] - q[1]) * b);
+          var g = px.createLinearGradient(A[0], A[1], B[0], B[1]), k = Math.min(1, 9 / B[2]);
+          g.addColorStop(0, 'rgba(' + rgb + ',0)'); g.addColorStop(1, 'rgba(' + rgb + ',' + (0.4 + 0.5 * k).toFixed(2) + ')');
+          var sc = Math.max(PW, 900) / 1600;
+          px.strokeStyle = g; px.lineWidth = Math.max(1.4, 44 / B[2] * sc); px.beginPath(); px.moveTo(A[0], A[1]); px.lineTo(B[0], B[1]); px.stroke();
+          if (dark) {
+            var hr = Math.max(5, 230 / B[2] * sc), halo = px.createRadialGradient(B[0], B[1], 0, B[0], B[1], hr);
+            halo.addColorStop(0, 'rgba(' + rgb + ',' + (0.55 * k + 0.15).toFixed(2) + ')'); halo.addColorStop(0.25, 'rgba(' + rgb + ',' + (0.16 * k + 0.05).toFixed(2) + ')'); halo.addColorStop(1, 'rgba(' + rgb + ',0)');
+            px.fillStyle = halo; px.beginPath(); px.arc(B[0], B[1], hr, 0, 6.3); px.fill();
+          }
+          return true;
+        });
+      }
+      requestAnimationFrame(pulses);
+    }
+    fit(); addEventListener('resize', fit);
+    if (!still) {
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(hero);
+      if (matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+      requestAnimationFrame(pulses);
+    }
+  }
+  document.addEventListener('pointermove', function (e) {
+    var t = e.target.closest && e.target.closest('.tilt'); if (!t) return;
+    var r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+  var tl = document.getElementById('timeline');
+  if (tl && !still) {
+    var items = tl.querySelectorAll('.tl-item');
+    var fill = function () {
+      var r = tl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * 0.62 - r.top) / r.height));
+      tl.style.setProperty('--p', p.toFixed(3));
+      items.forEach(function (it) { it.classList.toggle('on', it.getBoundingClientRect().top < innerHeight * 0.62); });
+    };
+    addEventListener('scroll', fill, { passive: true }); fill();
+  } else if (tl) { tl.querySelectorAll('.tl-item').forEach(function (it) { it.classList.add('on'); }); }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (still) return;
+    if ('IntersectionObserver' in window) {
+      var up = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); up.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.rise').forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); up.observe(el); } });
+    }
+    var typed = document.getElementById('typed');
+    if (typed && !still) {
+      var words = JSON.parse(typed.dataset.words), w = 0, n = words[0].length, dir = -1, hold = 30;
+      setInterval(function () {
+        if (hold-- > 0) return;
+        n += dir; typed.textContent = words[w].slice(0, n);
+        if (n === 0) { dir = 1; w = (w + 1) % words.length; }
+        if (n === words[w].length && dir === 1) { dir = -1; hold = 32; }
+      }, 55);
+    }
+  });
+})();
+</script>
+  <!-- Scroll progress bar -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <!-- Search modal -->
+  <div id="search-modal" role="dialog" aria-modal="true" aria-label="Search">
+    <div id="search-backdrop" onclick="closeSearch()"></div>
+    <div id="search-box">
+      <div id="search-input-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0 text-base-content/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" type="text" placeholder="Search posts and projects…" autocomplete="off" spellcheck="false">
+        <kbd style="font-family:var(--font-mono);font-size:0.7rem;padding:0.15rem 0.4rem;background:var(--color-base-200);border:1px solid var(--color-base-300);border-radius:0.25rem;color:var(--color-base-content);opacity:0.5">esc</kbd>
+      </div>
+      <div id="search-results"></div>
+      <div id="search-footer">
+        <span><kbd>↑↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar-blur fixed top-0 left-0 right-0 z-50 border-b border-base-300">
+    <div class="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between w-full">
+
+      <!-- Brand -->
+      <a href="/" class="font-heading font-semibold text-sm text-base-content hover:text-primary transition-colors tracking-tight whitespace-nowrap">
+        Devesh Bhaskaran
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex items-center gap-0.5 lg:gap-1 whitespace-nowrap">
+        
+        
+          
+            
+          
+          <a href="/"
+             class="nav-link nav-active px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-primary font-medium bg-primary/10">
+            About
+          </a>
+        
+          
+            
+            
+          
+          <a href="/publications/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Publications
+          </a>
+        
+          
+            
+            
+          
+          <a href="/projects/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Projects
+          </a>
+        
+          
+            
+            
+          
+          <a href="/teaching/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Teaching
+          </a>
+        
+          
+            
+            
+          
+          <a href="/blog/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Blog
+          </a>
+        
+          
+            
+            
+          
+          <a href="/collaborate/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Collaborate
+          </a>
+        
+      </nav>
+
+      <!-- Right actions -->
+      <div class="flex items-center gap-1">
+        <!-- Search -->
+        <button onclick="openSearch()" title="Search (⌘K)"
+                class="hidden lg:flex items-center gap-1.5 px-2 py-1.5 rounded text-sm text-base-content/45 hover:text-base-content transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="text-xs font-mono opacity-60">⌘K</span>
+        </button>
+
+        <!-- CV PDF link -->
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf"
+           target="_blank" rel="noopener"
+           title="Download CV"
+           class="hidden md:flex items-center gap-1.5 px-3 py-1.5 mr-1 whitespace-nowrap rounded-full text-sm font-medium bg-primary text-primary-content hover:opacity-90 transition-opacity">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          PhD CV
+        </a>
+
+        <!-- Theme toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"
+                class="w-9 h-9 flex items-center justify-center rounded text-base-content/50 hover:text-base-content transition-colors">
+          <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Mobile hamburger -->
+        <div class="md:hidden">
+          <button onclick="openMobileDrawer()" aria-label="Open menu"
+                  class="w-9 h-9 flex items-center justify-center rounded text-base-content/50 hover:text-base-content transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main id="main-content" class="pt-14">
+    
+
+
+
+
+<section class="db-hero">
+  <div class="hero-art" aria-hidden="true">
+    <div class="hero-art-move">
+      <div class="hero-art-img"></div>
+      <canvas id="pulses"></canvas>
+    </div>
+  </div>
+  <div class="hero-inner">
+    <p class="hero-kicker"><span class="tick" aria-hidden="true"></span><span><i class="live" aria-hidden="true"></i>Seeking PhD positions for 2027 entry</span><span class="tick" aria-hidden="true"></span></p>
+    <h1 class="hero-name" aria-label="Devesh Bhaskaran">
+      
+      <span class="word" aria-hidden="true"><span class="ch" style="--i:0">D</span><span class="ch" style="--i:1">e</span><span class="ch" style="--i:2">v</span><span class="ch" style="--i:3">e</span><span class="ch" style="--i:4">s</span><span class="ch" style="--i:5">h</span></span> <span class="word" aria-hidden="true"><span class="ch" style="--i:6">B</span><span class="ch" style="--i:7">h</span><span class="ch" style="--i:8">a</span><span class="ch" style="--i:9">s</span><span class="ch" style="--i:10">k</span><span class="ch" style="--i:11">a</span><span class="ch" style="--i:12">r</span><span class="ch" style="--i:13">a</span><span class="ch" style="--i:14">n</span></span> 
+    </h1>
+    <p class="hero-role"><span id="typed" data-words='["Precision analogue circuit design", "Data converters", "Low-noise readout", "Low-power sensor interfaces"]'>Precision analogue circuit design</span><span class="caret" aria-hidden="true"></span></p>
+    <div class="hero-cta">
+      <a class="btn-solid" href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" target="_blank" rel="noopener">View PhD CV</a>
+      <a class="btn-line" href="mailto:deveshbhaskaran@gmail.com">Get in touch</a>
+    </div>
+  </div>
+  <a href="#about" class="scroll-cue" aria-label="Scroll to about"><span></span></a>
+</section>
+<script type="application/json" id="hero-paths">{"cam":{"c":[0.0,-2.0,2.8],"f":1.25,"a":1.7777777777777777,"p":-0.05843},"paths":[[0.38,5.69,0.38,31.73],[-5.23,26.5,5.23,26.5],[0.7,5.69,0.7,31.73],[5.47,24.5,8.11,24.5],[-3.5,15.16,-3.5,18.22],[-4.92,26.78,-4.92,28.32],[-0.06,5.69,-0.06,31.73],[5.34,18.66,5.34,26.34],[1.31,14.73,5.86,14.73],[3.95,5.3,3.95,10.72],[-1.21,10.98,4.43,10.98],[20.12,23.41,20.12,25.26],[0.48,5.69,0.48,31.73],[4.58,7.02,7.05,7.02],[4.83,26.78,4.83,31.5],[8.22,24.17,8.22,26.26],[-5.86,15.03,-1.31,15.03],[1.31,23.3,5.0,23.3],[2.97,11.16,2.97,14.28],[0.92,5.69,0.92,31.73]]}</script>
+
+<div class="home-wrap">
+
+  <section class="home-section about" id="about">
+    <div class="about-photo rise">
+      <div class="photo-ring">
+        <div class="hero-photo-crop"><img class="hero-photo" src="/assets/prof_pic-DmfufoVM.webp" alt="Devesh Bhaskaran" width="240" height="240"></div>
+      </div>
+      <div class="about-links">
+        
+        <a href="https://github.com/devesh-b" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub" class="social"><svg xmlns="http://www.w3.org/2000/svg" class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+        
+        <a href="https://www.linkedin.com/in/devesh-bhaskaran" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn" class="social"><svg xmlns="http://www.w3.org/2000/svg" class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+        
+        <a href="https://scholar.google.com/citations?user=gabaBU8AAAAJ" target="_blank" rel="noopener noreferrer" title="Google Scholar" aria-label="Google Scholar" class="social"><svg xmlns="http://www.w3.org/2000/svg" class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 0 1 .665 6.479A11.952 11.952 0 0 0 12 20.055a11.952 11.952 0 0 0-6.824-2.998 12.078 12.078 0 0 1 .665-6.479L12 14z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l-4-2.222V10"/></svg></a>
+        
+        <a href="https://orcid.org/0009-0005-4443-8244" target="_blank" rel="noopener noreferrer" title="ORCID" aria-label="ORCID" class="social"><svg xmlns="http://www.w3.org/2000/svg" class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="10" stroke-width="1.6"/>
+  <circle cx="8.5" cy="8.2" r="0.85" fill="currentColor" stroke="none"/>
+  <line x1="8.5" y1="10.2" x2="8.5" y2="16" stroke-width="1.6"/>
+  <line x1="11.4" y1="8" x2="11.4" y2="16" stroke-width="1.6"/>
+  <path d="M11.4 8 C15 8 17 9.6 17 12 C17 14.4 15 16 11.4 16" stroke-width="1.6" fill="none"/>
+</svg></a>
+        
+      </div>
+    </div>
+    <div class="rise">
+      <h2 class="about-lead">Precision analogue and mixed-signal circuit design</h2>
+      <p class="about-sub">MSc student in Analogue and Digital Integrated Circuit Design at Imperial College London. Previously a Digital Design Engineer at Analog Devices.</p>
+      <div class="flex flex-wrap gap-2 mt-5"><span class="chip">Data converters</span><span class="chip">Low-noise readout</span><span class="chip">Low-power sensor interfaces</span><span class="chip">Mixed-signal circuits</span></div>
+      <p class="thesis">MSc thesis (in progress): mixed-signal IC design</p>
+    </div>
+    <ul class="highlights">
+      <li class="glass tilt rise" style="--d:0"><span class="hl-pin" aria-hidden="true"></span>MSc at Imperial College London, 2026 to 2027</li><li class="glass tilt rise" style="--d:1"><span class="hl-pin" aria-hidden="true"></span>Over a year at Analog Devices designing for automotive battery-management ICs</li><li class="glass tilt rise" style="--d:2"><span class="hl-pin" aria-hidden="true"></span>Lead designer on a SCL 180 nm tape-out, now in fabrication</li>
+    </ul>
+  </section>
+
+  <section class="home-section split">
+    
+<header class="sec-head rise"><span class="sec-no">01</span><h2 class="sec-title">Background</h2><span class="sec-rule" aria-hidden="true"></span></header>
+
+    <div class="story rise"><p>I came to circuit design through digital hardware: a Bachelor's in Electronics and Communication Engineering at <a href="https://pes.edu/">PES University</a>, then silicon work at <a href="https://www.analog.com/">Analog Devices</a>. I am now at <a href="https://www.imperial.ac.uk/study/courses/postgraduate-taught/analogue-digital-circuit-design/">Imperial College London</a>, focusing on precision analogue circuits: data converters, low-noise readout and low-power sensor interfaces. I want to take these through to measured silicon.</p>
+<p>At PES I co-founded the IEEE RAS and Sensors Council student branch, was President of the IEEE SSCS and Photonics branch, and taught a five-day SoC architecture workshop.</p></div>
+  </section>
+
+</div>
+
+<section class="band" id="work">
+  <div class="home-wrap">
+    
+<header class="sec-head rise"><span class="sec-no">02</span><h2 class="sec-title">Selected work</h2><span class="sec-rule" aria-hidden="true"></span></header>
+
+    
+    <a class="feature rise" href="/projects/current-steering-dac/">
+      
+      <div class="feature-media tone-layout">
+        <picture><source type="image/webp" srcset="/assets/dac-layout-640-DrK662Ta.webp 640w, /assets/dac-layout-1280-BLdlNLAt.webp 1280w, /assets/dac-layout-1321-D9lBSeEe.webp 1321w" sizes="(min-width: 900px) 640px, 92vw"><source type="image/jpeg" srcset="/assets/dac-layout-640-CsVn8phd.jpg 640w, /assets/dac-layout-1280-B-6LPB73.jpg 1280w, /assets/dac-layout-1321-BMVc6cwI.jpg 1321w" sizes="(min-width: 900px) 640px, 92vw"><img src="/assets/dac-layout-1321-BMVc6cwI.jpg" alt="Layout of the DAC with its blocks labelled" loading="lazy" srcset="/assets/dac-layout-640-CsVn8phd.jpg 640w, /assets/dac-layout-1280-B-6LPB73.jpg 1280w, /assets/dac-layout-1321-BMVc6cwI.jpg 1321w" sizes="(min-width: 900px) 640px, 92vw"></picture>
+      </div>
+      
+      <div class="feature-body">
+        <div class="feature-no">01</div>
+        <div class="feature-meta">Imperial College London · 45nm CMOS</div>
+        <h3 class="feature-title">8-bit Current-Steering DAC</h3>
+        <p class="feature-text">A full-custom data converter with its own reference and output stage, laid out and verified.</p>
+        <span class="feature-go">View project <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+    
+    <a class="feature rise flip" href="/projects/lock-in-amplifier/">
+      
+      <div class="feature-media tone-scope">
+        <picture><source type="image/webp" srcset="/assets/lockin-scope-640-Cb1aZA70.webp 640w, /assets/lockin-scope-860-BQX9yLT6.webp 860w" sizes="(min-width: 900px) 640px, 92vw"><source type="image/jpeg" srcset="/assets/lockin-scope-640-CeMWMAGx.jpg 640w, /assets/lockin-scope-860-BWpAGlYD.jpg 860w" sizes="(min-width: 900px) 640px, 92vw"><img src="/assets/lockin-scope-860-BWpAGlYD.jpg" alt="Oscilloscope capture from the lock-in amplifier" loading="lazy" srcset="/assets/lockin-scope-640-CeMWMAGx.jpg 640w, /assets/lockin-scope-860-BWpAGlYD.jpg 860w" sizes="(min-width: 900px) 640px, 92vw"></picture>
+      </div>
+      
+      <div class="feature-body">
+        <div class="feature-no">02</div>
+        <div class="feature-meta">Imperial College London · 2026</div>
+        <h3 class="feature-title">Analogue Lock-in Amplifier</h3>
+        <p class="feature-text">Five boards, designed, simulated, built and measured: pre-amplifier, PLL, phase delay, mixer and filter.</p>
+        <span class="feature-go">View project <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+    
+    <a class="feature rise" href="/projects/sigma-delta-adc/">
+      
+      <div class="feature-media tone-schematic">
+        <img src="/assets/sigma-delta-schematic-ZslmhwKn.svg" alt="Switched-capacitor schematic of the second-order sigma-delta modulator" loading="lazy" data-img-sizes="(min-width: 900px) 640px, 92vw">
+      </div>
+      
+      <div class="feature-body">
+        <div class="feature-no">03</div>
+        <div class="feature-meta">In progress · sky130</div>
+        <h3 class="feature-title">Incremental Sigma-Delta ADC</h3>
+        <p class="feature-text">A fully differential second-order converter for slow, precise sensor readout.</p>
+        <span class="feature-go">View project <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+    
+    <p class="text-sm"><a class="more" href="/projects/">All projects <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<div class="home-wrap">
+
+  <section class="home-section">
+    
+<header class="sec-head rise"><span class="sec-no">03</span><h2 class="sec-title">Publications</h2><span class="sec-rule" aria-hidden="true"></span></header>
+
+    <div class="pub-grid">
+      
+      <a class="pub-card glass tilt rise" href="https://doi.org/10.1109/APCCAS67402.2025.11376789" target="_blank" rel="noopener" style="--d:0">
+        <span class="pub-no" aria-hidden="true">01</span>
+        <span class="feature-meta">IEEE APCCAS 2025</span>
+        <span class="pub-title">Design of a Low Phase Noise Quadrature DCO Using Dual Superharmonic Injection in 55nm CMOS for Ka-Band Applications</span>
+        <span class="muted">Devesh Bhaskaran, Shashidhar Tantry</span>
+        <span class="pub-go" aria-hidden="true">↗</span>
+      </a>
+      
+      <a class="pub-card glass tilt rise" href="https://doi.org/10.1109/NKCon66957.2025.11345792" target="_blank" rel="noopener" style="--d:1">
+        <span class="pub-no" aria-hidden="true">02</span>
+        <span class="feature-meta">IEEE NKCon 2025</span>
+        <span class="pub-title">Performance Analysis of LC Tank VCO-Based ADC and Current Starved VCO-Based ADC</span>
+        <span class="muted">Y. V. Sridattatreya, Devesh Bhaskaran, et al.</span>
+        <span class="pub-go" aria-hidden="true">↗</span>
+      </a>
+      
+      <a class="pub-card glass tilt rise" href="https://doi.org/10.1109/EASCT59475.2023.10392590" target="_blank" rel="noopener" style="--d:2">
+        <span class="pub-no" aria-hidden="true">03</span>
+        <span class="feature-meta">IEEE EASCT 2023</span>
+        <span class="pub-title">Exploring FMU-NET: A Comprehensive Study on Person Identification through Novel Semantic Segmentation Techniques</span>
+        <span class="muted">Devesh Bhaskaran et al.</span>
+        <span class="pub-go" aria-hidden="true">↗</span>
+      </a>
+      
+    </div>
+    <p class="mt-8 text-sm"><a class="more" href="/publications/">Abstracts and BibTeX <span aria-hidden="true">→</span></a></p>
+  </section>
+
+  <section class="home-section">
+    
+<header class="sec-head rise"><span class="sec-no">04</span><h2 class="sec-title">Experience</h2><span class="sec-rule" aria-hidden="true"></span></header>
+
+    <ol class="xp" id="timeline">
+      <span class="tl-fill" aria-hidden="true"></span>
+      
+      <li class="tl-item rise">
+        <span class="tl-node" aria-hidden="true"></span>
+        <div class="tl-when">Jun 2025 – Jul 2026</div>
+        <div class="tl-card glass">
+          <h3 class="font-heading font-semibold text-lg leading-snug">Digital Design Engineer</h3>
+          <div class="tl-org">Analog Devices India</div>
+          <p class="muted mt-2">Digital architectures for 10BASE-T1S PHY, PLL, timers, UART and enhanced PWM in battery-management ICs for electric vehicles, with system-level timing and jitter analysis for functional safety.</p>
+        </div>
+      </li>
+      
+      <li class="tl-item rise">
+        <span class="tl-node" aria-hidden="true"></span>
+        <div class="tl-when">Jan 2025 – Jun 2025</div>
+        <div class="tl-card glass">
+          <h3 class="font-heading font-semibold text-lg leading-snug">Digital Design Intern</h3>
+          <div class="tl-org">Analog Devices India</div>
+          <p class="muted mt-2">Split-configuration architecture for a dual-core lockstep processor, and a functionally safe SPI module.</p>
+        </div>
+      </li>
+      
+      <li class="tl-item rise">
+        <span class="tl-node" aria-hidden="true"></span>
+        <div class="tl-when">Jan 2025 – Mar 2025</div>
+        <div class="tl-card glass">
+          <h3 class="font-heading font-semibold text-lg leading-snug">Teaching Assistant, RF Microelectronics</h3>
+          <div class="tl-org">PES University</div>
+          <p class="muted mt-2">Taught the oscillator design module and built a SpectreRF phase-noise workflow used by 60 students.</p>
+        </div>
+      </li>
+      
+      <li class="tl-item rise">
+        <span class="tl-node" aria-hidden="true"></span>
+        <div class="tl-when">Aug 2024 – Dec 2024</div>
+        <div class="tl-card glass">
+          <h3 class="font-heading font-semibold text-lg leading-snug">Teaching Assistant, Computer Organization</h3>
+          <div class="tl-org">PES University</div>
+          <p class="muted mt-2">RISC-V assembly and single-cycle processor design.</p>
+        </div>
+      </li>
+      
+      <li class="tl-item rise">
+        <span class="tl-node" aria-hidden="true"></span>
+        <div class="tl-when">Jun 2024 – Jul 2024</div>
+        <div class="tl-card glass">
+          <h3 class="font-heading font-semibold text-lg leading-snug">Digital Design Intern</h3>
+          <div class="tl-org">Analog Devices India</div>
+          <p class="muted mt-2">PWM IP optimisation and CAN FD integration.</p>
+        </div>
+      </li>
+      
+    </ol>
+  </section>
+
+  <section class="home-section">
+    
+<header class="sec-head rise"><span class="sec-no">05</span><h2 class="sec-title">Education</h2><span class="sec-rule" aria-hidden="true"></span></header>
+
+    <div class="edu-grid">
+      
+      <div class="edu-card glass tilt rise now" style="--d:0">
+        <div class="tl-when">Sep 2026 – Sep 2027 (expected)</div>
+        <h3 class="font-heading font-semibold text-lg leading-snug mt-2"><a class="hover:text-primary" href="https://www.imperial.ac.uk/study/courses/postgraduate-taught/analogue-digital-circuit-design/" target="_blank" rel="noopener">Imperial College London</a></h3>
+        <p class="muted mt-1">MSc Analogue and Digital Integrated Circuit Design</p>
+        
+      </div>
+      
+      <div class="edu-card glass tilt rise" style="--d:1">
+        <div class="tl-when">Sep 2021 – Aug 2025</div>
+        <h3 class="font-heading font-semibold text-lg leading-snug mt-2"><a class="hover:text-primary" href="https://pes.edu/" target="_blank" rel="noopener">PES University</a></h3>
+        <p class="muted mt-1">B.Tech. Electronics and Communication Engineering · GPA 9.32 / 10</p>
+        <p class="muted mt-1">Silver Medal (1st in department, 9th of 580 in the university) · Best Outgoing Student, ECE</p>
+      </div>
+      
+      <div class="edu-card glass tilt rise" style="--d:0">
+        <div class="tl-when">2019 – 2021</div>
+        <h3 class="font-heading font-semibold text-lg leading-snug mt-2">Christ Junior College</h3>
+        <p class="muted mt-1">Pre-University Education (Science) · 96.5%</p>
+        
+      </div>
+      
+      <div class="edu-card glass tilt rise" style="--d:1">
+        <div class="tl-when">2019</div>
+        <h3 class="font-heading font-semibold text-lg leading-snug mt-2">Clarence High School</h3>
+        <p class="muted mt-1">Secondary Education — ICSE · 95.6%</p>
+        <p class="muted mt-1">Principal's Trophy for Excellence · Smt. Narayanikutty Menon Memorial Trophy (perfect score, Mathematics)</p>
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="home-section duo">
+    <div>
+      
+<header class="sec-head rise"><span class="sec-no">06</span><h2 class="sec-title">Awards</h2><span class="sec-rule" aria-hidden="true"></span></header>
+
+      <ul class="awards">
+        
+        <li class="rise"><span>Silver Medal, 9th rank in the university</span><span class="tl-when">2025</span></li>
+        
+        <li class="rise"><span>Best Outgoing Student, ECE</span><span class="tl-when">2025</span></li>
+        
+        <li class="rise"><span>MRD Scholarship</span><span class="tl-when">2022–25</span></li>
+        
+        <li class="rise"><span>Second place, Mahil AI Hackathon</span><span class="tl-when">2023</span></li>
+        
+        <li class="rise"><span>C.N. Rao Scholarship</span><span class="tl-when">2021–22</span></li>
+        
+        <li class="rise"><span>Third place, HackLoop Hackathon</span><span class="tl-when">2021</span></li>
+        
+      </ul>
+    </div>
+    <div>
+      
+<header class="sec-head rise"><span class="sec-no">07</span><h2 class="sec-title">Skills</h2><span class="sec-rule" aria-hidden="true"></span></header>
+
+      
+      <div class="skill rise">
+        <div class="tl-when">RF and analogue</div>
+        <div class="flex flex-wrap gap-2 mt-2.5"><span class="chip">Oscillator design</span><span class="chip">Phase-noise analysis</span><span class="chip">ADC architectures</span><span class="chip">PLLs</span></div>
+      </div>
+      
+      <div class="skill rise">
+        <div class="tl-when">EDA and simulation</div>
+        <div class="flex flex-wrap gap-2 mt-2.5"><span class="chip">Cadence Virtuoso</span><span class="chip">SpectreRF</span><span class="chip">Genus</span><span class="chip">Vivado</span><span class="chip">LTspice</span><span class="chip">CST Studio</span></div>
+      </div>
+      
+      <div class="skill rise">
+        <div class="tl-when">Languages</div>
+        <div class="flex flex-wrap gap-2 mt-2.5"><span class="chip">Verilog</span><span class="chip">SystemVerilog</span><span class="chip">Python</span><span class="chip">C</span><span class="chip">Embedded C</span><span class="chip">Assembly</span></div>
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="home-section">
+    
+<header class="sec-head rise"><span class="sec-no">08</span><h2 class="sec-title">News</h2><span class="sec-rule" aria-hidden="true"></span></header>
+
+    
+    <div class="row rise">
+      <div class="row-when">Dec 2026</div>
+      <div class="leading-relaxed">Built and tested an analogue lock-in amplifier at Imperial, with Gayathri Manoj.
+        
+      </div>
+    </div>
+    
+    <div class="row rise">
+      <div class="row-when">Sep 2026</div>
+      <div class="leading-relaxed">Started the MSc in Analogue and Digital Integrated Circuit Design at Imperial College London.
+        
+      </div>
+    </div>
+    
+    <div class="row rise">
+      <div class="row-when">Oct 2025</div>
+      <div class="leading-relaxed">Two papers published in IEEE — APCCAS on a low phase-noise quadrature DCO in 55nm CMOS, and NKCon on VCO-based ADC architectures.
+        <a class="text-primary hover:underline ml-1" href="https://doi.org/10.1109/APCCAS67402.2025.11376789" target="_blank" rel="noopener">APCCAS ↗</a><a class="text-primary hover:underline ml-1" href="https://doi.org/10.1109/NKCon66957.2025.11345792" target="_blank" rel="noopener">NKCon ↗</a>
+      </div>
+    </div>
+    
+  </section>
+
+</div>
+
+<section class="contact" id="contact">
+  <div class="contact-art" aria-hidden="true"></div>
+  <div class="contact-inner rise">
+    <h2 class="contact-title">Contact</h2>
+    <p class="contact-text">I am looking for PhD positions for 2027 entry in precision analogue and mixed-signal circuit design. If our interests overlap, I would like to hear from you.</p>
+    <div class="hero-cta">
+      <a class="btn-solid" href="mailto:deveshbhaskaran@gmail.com">deveshbhaskaran@gmail.com</a>
+      <a class="btn-line" href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" target="_blank" rel="noopener">View PhD CV</a>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <!-- Back to top -->
+  <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+  <!-- Footer -->
+  <footer class="mt-24 border-t border-base-300">
+    <div class="max-w-4xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <!-- Left: name + location -->
+      <div class="flex flex-col items-center sm:items-start gap-1">
+        <span class="font-heading font-semibold text-sm text-base-content/80">Devesh Bhaskaran</span>
+        <span class="text-xs font-mono text-base-content/60">London, UK · deveshbhaskaran@gmail.com</span>
+        <span class="text-xs font-mono text-base-content/60">Last updated December 2026</span>
+      </div>
+      <!-- Right: social icons -->
+      <div class="flex items-center gap-4">
+        <a href="mailto:deveshbhaskaran@gmail.com" title="Email" class="text-base-content/40 hover:text-accent transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </a>
+        <a href="https://github.com/devesh-b" target="_blank" rel="noopener" title="GitHub" class="text-base-content/40 hover:text-base-content transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/devesh-bhaskaran" target="_blank" rel="noopener" title="LinkedIn" class="text-base-content/40 hover:text-primary transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="https://scholar.google.com/citations?user=gabaBU8AAAAJ" target="_blank" rel="noopener" title="Google Scholar" class="text-base-content/40 hover:text-teal transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 0 1 .665 6.479A11.952 11.952 0 0 0 12 20.055a11.952 11.952 0 0 0-6.824-2.998 12.078 12.078 0 0 1 .665-6.479L12 14z"/></svg>
+        </a>
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" target="_blank" rel="noopener" title="CV" class="text-base-content/40 hover:text-plum transition-colors font-mono text-xs">cv ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Theme logic -->
+  <script>
+    function updateThemeIcon(scheme) {
+      document.getElementById('icon-sun').classList.toggle('hidden', scheme !== 'dark');
+      document.getElementById('icon-moon').classList.toggle('hidden', scheme === 'dark');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.add('color-transition');
+      var current = document.documentElement.getAttribute('data-color-scheme') || 'light';
+      var next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next === 'dark' ? 'academic-dark' : 'academic-light');
+      document.documentElement.setAttribute('data-color-scheme', next);
+      localStorage.setItem('db-theme', next);
+      updateThemeIcon(next);
+      window.setTimeout(function () {
+        document.documentElement.classList.remove('color-transition');
+      }, 350);
+    }
+
+    (function () {
+      updateThemeIcon(document.documentElement.getAttribute('data-color-scheme') || 'light');
+    })();
+  </script>
+
+  <!-- Mobile drawer -->
+  <script>
+    function openMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+
+  <!-- Search -->
+  <script>
+    var _srData = null, _srSel = -1, _srTimer;
+
+    function openSearch() {
+      var modal = document.getElementById('search-modal');
+      var input = document.getElementById('search-input');
+      modal.classList.add('open');
+      input.focus();
+      input.value = '';
+      document.getElementById('search-results').innerHTML = '';
+      _srSel = -1;
+      if (!_srData) {
+        fetch('/search.json').then(function(r) { return r.json(); }).then(function(d) { _srData = d; });
+      }
+    }
+
+    function closeSearch() {
+      document.getElementById('search-modal').classList.remove('open');
+    }
+
+    function _esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function _renderSearch(q) {
+      var box = document.getElementById('search-results');
+      if (!q || !_srData) { box.innerHTML = ''; return; }
+      var ql = q.toLowerCase();
+      var hits = _srData.filter(function(it) {
+        return it.title.toLowerCase().indexOf(ql) !== -1 ||
+               (it.description || '').toLowerCase().indexOf(ql) !== -1 ||
+               (it.tags || []).some(function(t) { return t.toLowerCase().indexOf(ql) !== -1; });
+      }).slice(0, 8);
+      _srSel = -1;
+      if (!hits.length) {
+        box.innerHTML = '<div class="search-empty">No results for "' + _esc(q) + '"</div>';
+        return;
+      }
+      box.innerHTML = hits.map(function(it, i) {
+        var badge = it.type === 'post'
+          ? '<span class="sr-badge sr-post">Post</span>'
+          : '<span class="sr-badge sr-project">Project</span>';
+        return '<a href="' + it.url + '/" class="search-result" data-i="' + i + '" onclick="closeSearch()">' +
+          badge + '<div><div class="sr-title">' + _esc(it.title) + '</div>' +
+          (it.description ? '<div class="sr-desc">' + _esc(it.description) + '</div>' : '') +
+          '</div></a>';
+      }).join('');
+    }
+
+    document.addEventListener('input', function(e) {
+      if (e.target.id !== 'search-input') return;
+      clearTimeout(_srTimer);
+      var val = e.target.value.trim();
+      _srTimer = setTimeout(function() { _renderSearch(val); }, 140);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); return; }
+      if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault(); openSearch(); return;
+      }
+      var modal = document.getElementById('search-modal');
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') { closeSearch(); return; }
+      var rows = modal.querySelectorAll('.search-result');
+      if (!rows.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        _srSel = Math.min(_srSel + 1, rows.length - 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        _srSel = Math.max(_srSel - 1, -1);
+      } else if (e.key === 'Enter' && _srSel >= 0) {
+        e.preventDefault(); rows[_srSel].click(); return;
+      }
+      rows.forEach(function(r, i) { r.classList.toggle('sr-selected', i === _srSel); });
+      if (_srSel >= 0) rows[_srSel].scrollIntoView({ block: 'nearest' });
+    });
+  </script>
+
+  <!-- Scroll-reveal -->
+  <script>
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!window.IntersectionObserver) return;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' });
+      document.querySelectorAll('main .section-panel, main .card-elevated').forEach(function (el) {
+        var rect = el.getBoundingClientRect();
+        if (rect.top >= window.innerHeight * 0.9) {
+          el.classList.add('reveal');
+          observer.observe(el);
+        }
+      });
+    })();
+  </script>
+
+  <!-- Scroll progress + back to top -->
+  <script>
+    (function () {
+      var prog = document.getElementById('scroll-progress');
+      var btt  = document.getElementById('back-to-top');
+      if (!prog && !btt) return;
+      function onScroll() {
+        var scrolled = document.documentElement.scrollTop;
+        var total    = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        if (prog) {
+          prog.style.width = total > 0 ? (scrolled / total * 100) + '%' : '0%';
+          prog.classList.toggle('active', scrolled > 60);
+        }
+        if (btt) btt.classList.toggle('visible', scrolled > window.innerHeight * 0.4);
+      }
+      document.addEventListener('scroll', onScroll, { passive: true });
+    })();
+  </script>
+
+  <!-- Mobile drawer (slide-in from right) -->
+  <div id="drawer-backdrop" onclick="closeMobileDrawer()" aria-hidden="true"></div>
+  <nav id="mobile-drawer" aria-label="Mobile navigation">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-base-300">
+      <span class="font-heading font-semibold text-sm text-base-content">Devesh Bhaskaran</span>
+      <button onclick="closeMobileDrawer()" aria-label="Close menu"
+              class="w-8 h-8 flex items-center justify-center text-base-content/50 hover:text-base-content transition-colors rounded">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:0.75rem 0">
+      
+      
+      
+        
+      
+      <a href="/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-primary font-medium bg-primary/5">
+        About
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/publications/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Publications
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/projects/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Projects
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/teaching/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Teaching
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/blog/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Blog
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/collaborate/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Collaborate
+      </a>
+      
+      <div class="px-5 pt-5">
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" target="_blank" rel="noopener"
+           class="flex items-center gap-2 text-sm text-base-content/60 hover:text-primary transition-colors font-mono">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Download CV ↗
+        </a>
+      </div>
+    </div>
+  </nav>
+
+</body>
+</html>

@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="academic-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4-bit Flash ADC | Devesh Bhaskaran</title>
+  <meta name="description" content="A 4-bit flash ADC in Cadence Virtuoso (gpdk180) with its own comparators, bandgap reference and Wallace-tree encoder.">
+  <meta property="og:title" content="4-bit Flash ADC">
+  <meta property="og:description" content="A 4-bit flash ADC in Cadence Virtuoso (gpdk180) with its own comparators, bandgap reference and Wallace-tree encoder.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://devesh-b.github.io/projects/flash-adc">
+  <meta property="og:image" content="https://devesh-b.github.io/assets/img/prof_pic.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="4-bit Flash ADC">
+  <meta name="twitter:description" content="A 4-bit flash ADC in Cadence Virtuoso (gpdk180) with its own comparators, bandgap reference and Wallace-tree encoder.">
+  <meta name="twitter:image" content="https://devesh-b.github.io/assets/img/prof_pic.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232C3E50'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18' font-family='Georgia%2Cserif' fill='white' font-weight='600'%3ED%3C/text%3E%3C/svg%3E">
+
+  <!-- Anti-FOUC: set theme before paint -->
+  <script>
+    (function () {
+      var s = localStorage.getItem('db-theme');
+      var t = s === 'light' ? 'academic-light' : 'academic-dark';
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.setAttribute('data-color-scheme', t === 'academic-dark' ? 'dark' : 'light');
+    })();
+  </script>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+  <link rel="alternate" type="application/atom+xml" title="Devesh Bhaskaran" href="data:text/xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPGZlZWQgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDUvQXRvbSI+CiAgPHRpdGxlPkRldmVzaCBCaGFza2FyYW48L3RpdGxlPgogIDxzdWJ0aXRsZT5QcmVjaXNpb24gYW5hbG9ndWUgYW5kIG1peGVkLXNpZ25hbCBjaXJjdWl0IGRlc2lnbi4gTVNjIHN0dWRlbnQgYXQgSW1wZXJpYWwgQ29sbGVnZSBMb25kb24sIHByZXZpb3VzbHkgYXQgQW5hbG9nIERldmljZXMuIFNlZWtpbmcgUGhEIHBvc2l0aW9ucyBmb3IgMjAyNy48L3N1YnRpdGxlPgogIDxsaW5rIGhyZWY9Imh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvL2ZlZWQueG1sIiByZWw9InNlbGYiIHR5cGU9ImFwcGxpY2F0aW9uL2F0b20reG1sIi8+CiAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vIi8+CiAgPHVwZGF0ZWQ+MjAyNi0xMi0yOFQwMDowMDowMFo8L3VwZGF0ZWQ+CiAgPGlkPmh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvLzwvaWQ+CiAgPGF1dGhvcj4KICAgIDxuYW1lPkRldmVzaCBCaGFza2FyYW48L25hbWU+CiAgPC9hdXRob3I+CiAgCiAgPGVudHJ5PgogICAgPHRpdGxlPkN1cnJlbnQtbW9kZSBvcC1hbXBzOiBnZXR0aW5nIGFyb3VuZCB0aGUgZ2Fpbi1iYW5kd2lkdGggbGltaXQ8L3RpdGxlPgogICAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0yOC1jdXJyZW50LWZlZWRiYWNrLW9wLWFtcHMvIi8+CiAgICA8aWQ+aHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0yOC1jdXJyZW50LWZlZWRiYWNrLW9wLWFtcHMvPC9pZD4KICAgIDx1cGRhdGVkPjIwMjYtMTItMjhUMDA6MDA6MDBaPC91cGRhdGVkPgogICAgCiAgICA8c3VtbWFyeT5XaHkgYSB2b2x0YWdlLWZlZWRiYWNrIG9wLWFtcCB0cmFkZXMgYmFuZHdpZHRoIGZvciBnYWluLCBob3cgYSBjdXJyZW50LWZlZWRiYWNrIG9wLWFtcCBsYXJnZWx5IGF2b2lkcyB0aGF0IHRyYWRlLCBhbmQgd2hhdCB5b3UgZ2l2ZSB1cCBpbiByZXR1cm4uPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFtcGxpZmllcnMiLz4KICAgIAogICAgCiAgPC9lbnRyeT4KICAKICA8ZW50cnk+CiAgICA8dGl0bGU+RnJvbSBoZWFydGJlYXRzIHRvIGEgbnVtYmVyOiB3aGF0IFJNU1NEIG1lYXN1cmVzIGFuZCB3aGF0IGNhbiBnbyB3cm9uZzwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEyLTE2LWhlYXJ0LXJhdGUtdmFyaWFiaWxpdHktcm1zc2QvIi8+CiAgICA8aWQ+aHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0xNi1oZWFydC1yYXRlLXZhcmlhYmlsaXR5LXJtc3NkLzwvaWQ+CiAgICA8dXBkYXRlZD4yMDI2LTEyLTE2VDAwOjAwOjAwWjwvdXBkYXRlZD4KICAgIAogICAgPHN1bW1hcnk+SGVhcnQgcmF0ZSB2YXJpYWJpbGl0eSBpcyBjb21wdXRlZCBmcm9tIHRoZSB0aW1pbmcgb2YgaW5kaXZpZHVhbCBoZWFydGJlYXRzLiBBIGxvb2sgYXQgdGhlIHNpZ25hbCBjaGFpbiBiZWhpbmQgb25lIGNvbW1vbiBtZXRyaWMsIFJNU1NELCBhbmQgYXQgd2hhdCBwdWJsaXNoZWQgdmFsaWRhdGlvbiBzdHVkaWVzIHNheSBhYm91dCBob3cgd2VsbCBzZW5zb3JzIG1lYXN1cmUgaXQuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09InNlbnNpbmciLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09IndlYXJhYmxlcyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0ic2lnbmFscyIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAogIDxlbnRyeT4KICAgIDx0aXRsZT5XaGVyZSBhIFNBUiBBREMgc3BlbmRzIGl0cyBlbmVyZ3k8L3RpdGxlPgogICAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMS0xOC1zYXItYWRjLWVuZXJneS8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTExLTE4LXNhci1hZGMtZW5lcmd5LzwvaWQ+CiAgICA8dXBkYXRlZD4yMDI2LTExLTE4VDAwOjAwOjAwWjwvdXBkYXRlZD4KICAgIAogICAgPHN1bW1hcnk+SG93IGEgc3VjY2Vzc2l2ZS1hcHByb3hpbWF0aW9uIEFEQyB3b3Jrcywgd2h5IGl0IHN1aXRzIHNsb3cgbG93LXBvd2VyIHNlbnNvciBpbnRlcmZhY2VzLCBhbmQgaG93IGNhcGFjaXRvciBzd2l0Y2hpbmcgc2NoZW1lcywgcmVkdW5kYW5jeSBhbmQgY29tcGFyYXRvciBjaG9pY2UgY3V0IHRoZSBlbmVyZ3kgcGVyIGNvbnZlcnNpb24uPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09IkFEQyIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAogIDxlbnRyeT4KICAgIDx0aXRsZT5DaG9wcGVyIHN0YWJpbGlzYXRpb246IGhvdyBwcmVjaXNpb24gYW1wbGlmaWVycyBnZXQgYXJvdW5kIDEvZiBub2lzZTwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEwLTE0LWNob3BwZXItc3RhYmlsaXNhdGlvbi8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEwLTE0LWNob3BwZXItc3RhYmlsaXNhdGlvbi88L2lkPgogICAgPHVwZGF0ZWQ+MjAyNi0xMC0xNFQwMDowMDowMFo8L3VwZGF0ZWQ+CiAgICAKICAgIDxzdW1tYXJ5PkEgdHV0b3JpYWwgb24gY2hvcHBlci1zdGFiaWxpc2VkIGFtcGxpZmllcnM6IHdoeSBzbG93LCBzbWFsbCBzaWduYWxzIGFyZSBoYXJkIGZvciBDTU9TLCBob3cgY2hvcHBpbmcgbW92ZXMgdGhlIHByb2JsZW0gb3V0IG9mIHRoZSB3YXksIGFuZCB3aGF0IGl0IGNvc3RzIGluIHJpcHBsZSwgYmFuZHdpZHRoIGFuZCBpbnB1dCBpbXBlZGFuY2UuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFtcGxpZmllcnMiLz4KICAgIAogICAgCiAgPC9lbnRyeT4KICAKICA8ZW50cnk+CiAgICA8dGl0bGU+U0FUQ09NIHRyYW5zY2VpdmVycyDigJQgaG93IHRoZXkgd29yayBhbmQgd2hlcmUgdGhlIGhhcmQgcHJvYmxlbXMgYXJlPC90aXRsZT4KICAgIDxsaW5rIGhyZWY9Imh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvL3Bvc3RzLzIwMjUtMDUtMDEtc2F0Y29tLXRyYW5zY2VpdmVycy8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI1LTA1LTAxLXNhdGNvbS10cmFuc2NlaXZlcnMvPC9pZD4KICAgIDx1cGRhdGVkPjIwMjUtMDUtMDFUMDA6MDA6MDBaPC91cGRhdGVkPgogICAgCiAgICA8c3VtbWFyeT5BIHRlY2huaWNhbCBvdmVydmlldyBvZiBzYXRlbGxpdGUgY29tbXVuaWNhdGlvbiB0cmFuc2NlaXZlciBhcmNoaXRlY3R1cmUsIHdpdGggYSBmb2N1cyBvbiBLYS1iYW5kIHN5c3RlbXMgYW5kIHRoZSBvcGVuIElDIGRlc2lnbiBwcm9ibGVtcyB0aGF0IHN0aWxsIGRvbiYjMzk7dCBoYXZlIGNsZWFuIGFuc3dlcnMuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09IlJGIi8+CiAgICAKICAgIDxjYXRlZ29yeSB0ZXJtPSJTQVRDT00iLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImNpcmN1aXRzIi8+CiAgICAKICAgIDxjYXRlZ29yeSB0ZXJtPSJyZXNlYXJjaCIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAo8L2ZlZWQ+">
+  <link rel="canonical" href="https://devesh-b.github.io/projects/flash-adc">
+  <meta name="theme-color" content="#F0EEE8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Devesh Bhaskaran",
+    "url": "https://devesh-b.github.io/",
+    "email": "deveshbhaskaran@gmail.com",
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "Imperial College London"},
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "PES University"},
+    "sameAs": [
+      "https://github.com/devesh-b",
+      "https://www.linkedin.com/in/devesh-bhaskaran",
+      "https://scholar.google.com/citations?user=gabaBU8AAAAJ"
+    ]
+  }
+  </script>
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://devesh-b.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://devesh-b.github.io/projects/"},
+    {"@type": "ListItem", "position": 3, "name": "4-bit Flash ADC", "item": "https://devesh-b.github.io/projects/flash-adc/"}
+  ]
+}
+</script>
+
+  <link rel="stylesheet" crossorigin href="/assets/syntax-BM6jupKB.css">
+</head>
+<body class="min-h-screen bg-base-100 text-base-content antialiased">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+<script>
+(function () {
+  var c = document.getElementById('backdrop'), x = c.getContext('2d');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W, H, stars = [], t = 0;
+  function size() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    stars = [];
+    for (var i = 0, n = Math.min(70, W * H / 16000); i < n; i++)
+      stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() + 0.2, v: Math.random() * 0.1 + 0.02 });
+  }
+  function frame() {
+    var dark = document.documentElement.getAttribute('data-color-scheme') === 'dark';
+    var ink = dark ? '#9db8d6' : '#3b4a66';
+    t += 0.008;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = ink;
+    var base = dark ? 0.35 : 0.18;
+    stars.forEach(function (s) {
+      if (!still) s.y -= s.v;
+      if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; }
+      var quiet = Math.max(0, s.x / W - 0.5) * Math.max(0, 0.5 - s.y / H) * 4;
+      x.globalAlpha = base * (1 - 0.85 * Math.min(1, quiet * 1.6));
+      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.3); x.fill();
+    });
+    x.globalAlpha = 1;
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', function () { size(); if (still) frame(); });
+  frame();
+
+  document.addEventListener('DOMContentLoaded', function () {
+  // Home: signal pulses along the traces of the hero artwork, parallax, pointer light, timeline fill.
+  var pc = document.getElementById('pulses'), data = document.getElementById('hero-paths');
+  if (pc && data) {
+    var D = JSON.parse(data.textContent), cam = D.cam, px = pc.getContext('2d'), hero = pc.closest('.db-hero'), move = pc.parentNode;
+    var cp = Math.cos(cam.p), sp = Math.sin(cam.p), PW, PH, dpr, live = [], seen = true, last = 0, mx = 0, my = 0, tx = 0, ty = 0;
+    function fit() { dpr = Math.min(devicePixelRatio || 1, 2); PW = pc.clientWidth; PH = pc.clientHeight; pc.width = PW * dpr; pc.height = PH * dpr; px.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function proj(X, Y) {
+      var vx = X - cam.c[0], vy = Y - cam.c[1], vz = 0.03 - cam.c[2], zc = vy * cp - vz * sp, yc = vy * sp + vz * cp;
+      var u = cam.f * vx / zc, v = cam.f * yc / zc * cam.a, s = Math.max(PW / cam.a, PH), iw = s * cam.a;
+      return [(PW - iw) / 2 + (u + 1) / 2 * iw, (PH - s) / 2 + (1 - v) / 2 * s, zc];
+    }
+    // Longer traces carry more traffic, so the eye finds the pulses on the main buses.
+    var total = 0, due = 0, lens = D.paths.map(function (q) { var l = Math.hypot(q[2] - q[0], q[3] - q[1]); total += l; return l; });
+    function spawn() {
+      var r = Math.random() * total, i = 0;
+      while (i < lens.length - 1 && (r -= lens[i]) > 0) i++;
+      var q = D.paths[i], rev = Math.random() < 0.5;
+      live.push({ q: rev ? [q[2], q[3], q[0], q[1]] : q, len: lens[i], s: 0, v: 1.7 + Math.random() * 2.1 });
+    }
+    function pulses(now) {
+      var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      tx += (mx - tx) * 0.05; ty += (my - ty) * 0.05;
+      move.style.transform = 'translate3d(' + (-tx * 14).toFixed(2) + 'px,' + (scrollY * 0.28 - ty * 8).toFixed(2) + 'px,0)';
+      px.clearRect(0, 0, PW, PH);
+      if (seen) {
+        due -= dt;
+        if (due <= 0 && live.length < (PW < 700 ? 6 : 10)) { spawn(); due = 0.15 + Math.random() * 0.45; }
+        var dark = document.documentElement.getAttribute('data-color-scheme') === 'dark', rgb = dark ? '225,238,255' : '44,62,80';
+        px.lineCap = 'round';
+        live = live.filter(function (p) {
+          p.s += p.v * dt;
+          var tail = 2.6, a = Math.max(0, p.s - tail) / p.len, b = Math.min(1, p.s / p.len);
+          if (a >= 1) return false;
+          var q = p.q, A = proj(q[0] + (q[2] - q[0]) * a, q[1] + (q[3] - q[1]) * a), B = proj(q[0] + (q[2] - q[0]) * b, q[1] + (q[3] - q[1]) * b);
+          var g = px.createLinearGradient(A[0], A[1], B[0], B[1]), k = Math.min(1, 9 / B[2]);
+          g.addColorStop(0, 'rgba(' + rgb + ',0)'); g.addColorStop(1, 'rgba(' + rgb + ',' + (0.4 + 0.5 * k).toFixed(2) + ')');
+          var sc = Math.max(PW, 900) / 1600;
+          px.strokeStyle = g; px.lineWidth = Math.max(1.4, 44 / B[2] * sc); px.beginPath(); px.moveTo(A[0], A[1]); px.lineTo(B[0], B[1]); px.stroke();
+          if (dark) {
+            var hr = Math.max(5, 230 / B[2] * sc), halo = px.createRadialGradient(B[0], B[1], 0, B[0], B[1], hr);
+            halo.addColorStop(0, 'rgba(' + rgb + ',' + (0.55 * k + 0.15).toFixed(2) + ')'); halo.addColorStop(0.25, 'rgba(' + rgb + ',' + (0.16 * k + 0.05).toFixed(2) + ')'); halo.addColorStop(1, 'rgba(' + rgb + ',0)');
+            px.fillStyle = halo; px.beginPath(); px.arc(B[0], B[1], hr, 0, 6.3); px.fill();
+          }
+          return true;
+        });
+      }
+      requestAnimationFrame(pulses);
+    }
+    fit(); addEventListener('resize', fit);
+    if (!still) {
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(hero);
+      if (matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+      requestAnimationFrame(pulses);
+    }
+  }
+  document.addEventListener('pointermove', function (e) {
+    var t = e.target.closest && e.target.closest('.tilt'); if (!t) return;
+    var r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+  var tl = document.getElementById('timeline');
+  if (tl && !still) {
+    var items = tl.querySelectorAll('.tl-item');
+    var fill = function () {
+      var r = tl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * 0.62 - r.top) / r.height));
+      tl.style.setProperty('--p', p.toFixed(3));
+      items.forEach(function (it) { it.classList.toggle('on', it.getBoundingClientRect().top < innerHeight * 0.62); });
+    };
+    addEventListener('scroll', fill, { passive: true }); fill();
+  } else if (tl) { tl.querySelectorAll('.tl-item').forEach(function (it) { it.classList.add('on'); }); }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (still) return;
+    if ('IntersectionObserver' in window) {
+      var up = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); up.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.rise').forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); up.observe(el); } });
+    }
+    var typed = document.getElementById('typed');
+    if (typed && !still) {
+      var words = JSON.parse(typed.dataset.words), w = 0, n = words[0].length, dir = -1, hold = 30;
+      setInterval(function () {
+        if (hold-- > 0) return;
+        n += dir; typed.textContent = words[w].slice(0, n);
+        if (n === 0) { dir = 1; w = (w + 1) % words.length; }
+        if (n === words[w].length && dir === 1) { dir = -1; hold = 32; }
+      }, 55);
+    }
+  });
+})();
+</script>
+  <!-- Scroll progress bar -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <!-- Search modal -->
+  <div id="search-modal" role="dialog" aria-modal="true" aria-label="Search">
+    <div id="search-backdrop" onclick="closeSearch()"></div>
+    <div id="search-box">
+      <div id="search-input-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0 text-base-content/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" type="text" placeholder="Search posts and projects…" autocomplete="off" spellcheck="false">
+        <kbd style="font-family:var(--font-mono);font-size:0.7rem;padding:0.15rem 0.4rem;background:var(--color-base-200);border:1px solid var(--color-base-300);border-radius:0.25rem;color:var(--color-base-content);opacity:0.5">esc</kbd>
+      </div>
+      <div id="search-results"></div>
+      <div id="search-footer">
+        <span><kbd>↑↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar-blur fixed top-0 left-0 right-0 z-50 border-b border-base-300">
+    <div class="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between w-full">
+
+      <!-- Brand -->
+      <a href="/" class="font-heading font-semibold text-sm text-base-content hover:text-primary transition-colors tracking-tight whitespace-nowrap">
+        Devesh Bhaskaran
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex items-center gap-0.5 lg:gap-1 whitespace-nowrap">
+        
+        
+          
+            
+          
+          <a href="/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            About
+          </a>
+        
+          
+            
+            
+          
+          <a href="/publications/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Publications
+          </a>
+        
+          
+            
+            
+          
+          <a href="/projects/"
+             class="nav-link nav-active px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-primary font-medium bg-primary/10">
+            Projects
+          </a>
+        
+          
+            
+            
+          
+          <a href="/teaching/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Teaching
+          </a>
+        
+          
+            
+            
+          
+          <a href="/blog/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Blog
+          </a>
+        
+          
+            
+            
+          
+          <a href="/collaborate/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Collaborate
+          </a>
+        
+      </nav>
+
+      <!-- Right actions -->
+      <div class="flex items-center gap-1">
+        <!-- Search -->
+        <button onclick="openSearch()" title="Search (⌘K)"
+                class="hidden lg:flex items-center gap-1.5 px-2 py-1.5 rounded text-sm text-base-content/45 hover:text-base-content transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="text-xs font-mono opacity-60">⌘K</span>
+        </button>
+
+        <!-- CV PDF link -->
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf"
+           target="_blank" rel="noopener"
+           title="Download CV"
+           class="hidden md:flex items-center gap-1.5 px-3 py-1.5 mr-1 whitespace-nowrap rounded-full text-sm font-medium bg-primary text-primary-content hover:opacity-90 transition-opacity">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          PhD CV
+        </a>
+
+        <!-- Theme toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"
+                class="w-9 h-9 flex items-center justify-center rounded text-base-content/50 hover:text-base-content transition-colors">
+          <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Mobile hamburger -->
+        <div class="md:hidden">
+          <button onclick="openMobileDrawer()" aria-label="Open menu"
+                  class="w-9 h-9 flex items-center justify-center rounded text-base-content/50 hover:text-base-content transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main id="main-content" class="pt-14">
+    
+
+<article class="max-w-4xl mx-auto px-6 py-20">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="mb-8">
+    <ol class="flex items-center gap-1.5 text-xs font-mono text-base-content/40">
+      <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+      <li aria-hidden="true" class="select-none">›</li>
+      <li><a href="/projects/" class="hover:text-primary transition-colors">Projects</a></li>
+      <li aria-hidden="true" class="select-none">›</li>
+      <li class="text-base-content/65 truncate max-w-xs">4-bit Flash ADC</li>
+    </ol>
+  </nav>
+
+  <!-- Header -->
+  
+  
+  <header class="mb-12">
+    <!-- Colored category badge -->
+    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-medium mb-4
+                bg-primary/12 text-primary border border-primary/25">
+      Data Converters and Precision Analogue
+    </div>
+    <h1 class="font-heading font-semibold text-3xl md:text-4xl tracking-normal leading-tight text-base-content">
+      4-bit Flash ADC
+    </h1>
+    
+    <p class="mt-3 text-base-content/70 text-base leading-relaxed font-light max-w-2xl">A 4-bit flash ADC in Cadence Virtuoso (gpdk180) with its own comparators, bandgap reference and Wallace-tree encoder.</p>
+    
+
+    <!-- Meta row -->
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-5">
+      
+      <div class="flex flex-wrap gap-1.5">
+        
+        <span class="px-1.5 py-0.5 text-xs font-mono bg-primary/10 text-primary rounded">ADC</span>
+        
+        <span class="px-1.5 py-0.5 text-xs font-mono bg-primary/10 text-primary rounded">Flash ADC</span>
+        
+        <span class="px-1.5 py-0.5 text-xs font-mono bg-primary/10 text-primary rounded">Wallace Tree</span>
+        
+        <span class="px-1.5 py-0.5 text-xs font-mono bg-primary/10 text-primary rounded">Cadence Virtuoso</span>
+        
+        <span class="px-1.5 py-0.5 text-xs font-mono bg-primary/10 text-primary rounded">gpdk180</span>
+        
+      </div>
+      
+      
+      <a href="https://github.com/devesh-b/4bit-Flash-ADC" target="_blank" rel="noopener"
+         class="font-mono text-xs text-primary/80 hover:text-primary transition-colors">
+        github ↗
+      </a>
+      
+      
+    </div>
+  </header>
+
+  <div class="border-t border-base-300 mb-10"></div>
+
+  <!-- Body -->
+  
+  <div id="toc-mount"></div>
+  <div id="project-content" class="prose prose-sm md:prose-base max-w-3xl
+              prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+              prose-headings:font-heading prose-headings:font-semibold prose-headings:tracking-tight
+              prose-headings:text-left
+              prose-code:font-mono prose-code:text-primary
+              dark:prose-invert">
+    <h2 id="overview">Overview</h2>
+<p>A 4-bit flash analogue-to-digital converter designed in Cadence Virtuoso in the gpdk180 kit, between October and December 2023. The whole converter consumes 5 mW.</p>
+<p>Source: <a href="https://github.com/devesh-b/4bit-Flash-ADC">github.com/devesh-b/4bit-Flash-ADC</a></p>
+<h2 id="architecture">Architecture</h2>
+<p>Fifteen comparators compare the input with fifteen reference levels at once and produce a thermometer code, which a Wallace-tree encoder turns into the 4-bit output.</p>
+<figure>
+<svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;font-family:monospace;font-size:11px;" aria-label="4-bit Flash ADC architecture">
+  <!-- V_in -->
+  <text x="20" y="116" fill="currentColor" opacity="0.50" font-size="11">V_in</text>
+  <line x1="52" y1="112" x2="80" y2="112" stroke="currentColor" stroke-width="1.2" opacity="0.40"/>
+
+  <!-- Resistor ladder -->
+  <line x1="80" y1="20" x2="80" y2="200" stroke="currentColor" stroke-width="1.4" opacity="0.38"/>
+  <text x="80" y="14" text-anchor="middle" fill="currentColor" opacity="0.35" font-size="9">V_ref</text>
+  <text x="80" y="208" text-anchor="middle" fill="currentColor" opacity="0.28" font-size="9">GND</text>
+  <!-- resistor symbols on ladder -->
+  <g opacity="0.45">
+    <rect x="74" y="24" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="36" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="48" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="62" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="76" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="90" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="104" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="118" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="132" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="146" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="160" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+    <rect x="74" y="174" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/>
+  </g>
+
+  <!-- Comparator bank (8 shown, labelled) -->
+  <g opacity="0.52">
+    <polygon points="110,26 110,42 128,34" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <line x1="80" y1="28" x2="110" y2="28" stroke="currentColor" stroke-width="0.9" opacity="0.35"/>
+    <line x1="54" y1="34" x2="110" y2="34" stroke="currentColor" stroke-width="0.9" opacity="0.35"/>
+    <line x1="128" y1="34" x2="155" y2="34" stroke="currentColor" stroke-width="0.9" opacity="0.35"/>
+  </g>
+  <g opacity="0.46">
+    <polygon points="110,54 110,70 128,62" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <line x1="80" y1="56" x2="110" y2="56" stroke="currentColor" stroke-width="0.9" opacity="0.32"/>
+    <line x1="54" y1="62" x2="110" y2="62" stroke="currentColor" stroke-width="0.9" opacity="0.32"/>
+    <line x1="128" y1="62" x2="155" y2="62" stroke="currentColor" stroke-width="0.9" opacity="0.32"/>
+  </g>
+  <g opacity="0.40">
+    <polygon points="110,82 110,98 128,90" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <line x1="80" y1="84" x2="110" y2="84" stroke="currentColor" stroke-width="0.9" opacity="0.30"/>
+    <line x1="54" y1="90" x2="110" y2="90" stroke="currentColor" stroke-width="0.9" opacity="0.30"/>
+    <line x1="128" y1="90" x2="155" y2="90" stroke="currentColor" stroke-width="0.9" opacity="0.30"/>
+  </g>
+  <g opacity="0.34">
+    <polygon points="110,110 110,126 128,118" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <line x1="80" y1="112" x2="110" y2="112" stroke="currentColor" stroke-width="0.9" opacity="0.28"/>
+    <line x1="128" y1="118" x2="155" y2="118" stroke="currentColor" stroke-width="0.9" opacity="0.28"/>
+  </g>
+  <text x="118" y="146" fill="currentColor" opacity="0.22" font-size="12" text-anchor="middle">⋮</text>
+  <text x="144" y="146" fill="currentColor" opacity="0.22" font-size="12" text-anchor="middle">⋮</text>
+  <text x="65" y="118" fill="currentColor" opacity="0.30" font-size="8">V_in →</text>
+  <text x="65" y="35" fill="currentColor" opacity="0.26" font-size="7">V_ref[14]</text>
+
+  <!-- Thermometer bus -->
+  <rect x="155" y="24" width="16" height="168" rx="2" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1" opacity="0.32"/>
+  <text x="163" y="118" fill="currentColor" opacity="0.32" font-size="8" text-anchor="middle" transform="rotate(-90,163,118)">15-bit thermometer</text>
+
+  <!-- Arrow to encoder -->
+  <line x1="171" y1="112" x2="208" y2="112" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>
+  <polygon points="205,108 213,112 205,116" fill="currentColor" opacity="0.35"/>
+
+  <!-- Wallace Tree encoder -->
+  <rect x="213" y="50" width="160" height="130" rx="4" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.6" opacity="0.56"/>
+  <text x="293" y="90" text-anchor="middle" fill="currentColor" opacity="0.60" font-size="11" font-weight="bold">Wallace Tree</text>
+  <text x="293" y="106" text-anchor="middle" fill="currentColor" opacity="0.40" font-size="9">Encoder</text>
+  <text x="293" y="122" text-anchor="middle" fill="currentColor" opacity="0.30" font-size="8">15 → 4 bits</text>
+  <!-- tree structure hint -->
+  <line x1="235" y1="136" x2="270" y2="152" stroke="currentColor" stroke-width="0.8" opacity="0.20"/>
+  <line x1="255" y1="136" x2="270" y2="152" stroke="currentColor" stroke-width="0.8" opacity="0.20"/>
+  <line x1="275" y1="136" x2="270" y2="152" stroke="currentColor" stroke-width="0.8" opacity="0.20"/>
+  <line x1="295" y1="136" x2="316" y2="152" stroke="currentColor" stroke-width="0.8" opacity="0.18"/>
+  <line x1="315" y1="136" x2="316" y2="152" stroke="currentColor" stroke-width="0.8" opacity="0.18"/>
+  <line x1="335" y1="136" x2="316" y2="152" stroke="currentColor" stroke-width="0.8" opacity="0.18"/>
+  <line x1="270" y1="152" x2="293" y2="167" stroke="currentColor" stroke-width="0.8" opacity="0.16"/>
+  <line x1="316" y1="152" x2="293" y2="167" stroke="currentColor" stroke-width="0.8" opacity="0.16"/>
+
+  <!-- Arrow out of encoder -->
+  <line x1="373" y1="112" x2="408" y2="112" stroke="currentColor" stroke-width="1.2" opacity="0.32"/>
+  <polygon points="405,108 413,112 405,116" fill="currentColor" opacity="0.32"/>
+
+  <!-- Binary output -->
+  <rect x="413" y="90" width="80" height="45" rx="3" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.40"/>
+  <text x="453" y="110" text-anchor="middle" fill="currentColor" opacity="0.44" font-size="10">D[3:0]</text>
+  <text x="453" y="125" text-anchor="middle" fill="currentColor" opacity="0.28" font-size="8">4-bit binary</text>
+</svg>
+<figcaption>Flash converter signal chain.</figcaption>
+</figure>
+
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comparators</td>
+<td>Op-amp based</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>Bandgap reference</td>
+</tr>
+<tr>
+<td>Encoder</td>
+<td>Wallace tree, thermometer code to binary</td>
+</tr>
+</tbody>
+</table>
+<h2 id="two-stage-op-amp">Two-stage op-amp</h2>
+<p>The op-amp was designed at transistor level and taken through full-custom layout.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC gain</td>
+<td>60 dB</td>
+</tr>
+<tr>
+<td>Gain-bandwidth product</td>
+<td>10 MHz</td>
+</tr>
+<tr>
+<td>Phase margin</td>
+<td>65°</td>
+</tr>
+</tbody>
+</table>
+  </div>
+  
+
+  <script>
+    (function() {
+      var content = document.getElementById('project-content');
+      var mount = document.getElementById('toc-mount');
+      if (!content || !mount) return;
+      var headings = content.querySelectorAll('h2, h3');
+      if (headings.length < 4) return;
+      headings.forEach(function(h, i) {
+        if (!h.id) {
+          h.id = 'h-' + i + '-' + h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        }
+      });
+      var items = Array.from(headings).map(function(h) {
+        var isH3 = h.tagName === 'H3';
+        return '<li style="' + (isH3 ? 'padding-left:0.875rem' : '') + '">' +
+          '<a href="#' + h.id + '" class="toc-link">' + h.textContent + '</a></li>';
+      }).join('');
+      mount.innerHTML =
+        '<div class="toc-panel section-panel not-prose">' +
+          '<div class="eyebrow eyebrow-accent" style="margin-bottom:0.6rem">Contents</div>' +
+          '<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.2rem">' + items + '</ol>' +
+        '</div>';
+
+      // Scroll-spy: highlight TOC link matching current section
+      var tocLinks = mount.querySelectorAll('.toc-link');
+      var headingArr = Array.from(headings);
+
+      function updateActiveToc() {
+        var scrollY = window.scrollY + 72; // 56px navbar + 16px buffer
+        var current = null;
+        headingArr.forEach(function(h) {
+          if (h.getBoundingClientRect().top + window.scrollY <= scrollY) current = h.id;
+        });
+        tocLinks.forEach(function(a) {
+          a.classList.toggle('toc-link-active', a.getAttribute('href') === '#' + current);
+        });
+      }
+
+      window.addEventListener('scroll', updateActiveToc, { passive: true });
+      updateActiveToc();
+    })();
+  </script>
+
+  <!-- Footer nav -->
+  <div class="mt-14 pt-6 border-t border-base-300">
+    <a href="/projects/" class="text-xs font-mono text-primary/85 hover:text-primary transition-colors">
+      ← back to projects
+    </a>
+  </div>
+
+</article>
+
+<!-- Lightbox -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <div id="lightbox-backdrop" onclick="closeLightbox()"></div>
+  <div id="lightbox-content">
+    <button id="lightbox-close" onclick="closeLightbox()" aria-label="Close">✕</button>
+    <img id="lightbox-img" alt="">
+  </div>
+</div>
+
+<script>
+  (function () {
+    var lb = document.getElementById('lightbox');
+    var lbImg = document.getElementById('lightbox-img');
+
+    function openLightbox(src, alt) {
+      lbImg.src = src;
+      lbImg.alt = alt || '';
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    window.closeLightbox = closeLightbox;
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    var content = document.getElementById('project-content');
+    if (content) {
+      content.querySelectorAll('img').forEach(function (img) {
+        img.style.cursor = 'zoom-in';
+        img.addEventListener('click', function () { openLightbox(img.src, img.alt); });
+      });
+    }
+  })();
+</script>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://devesh-b.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://devesh-b.github.io/projects/"},
+    {"@type": "ListItem", "position": 3, "name": "4-bit Flash ADC", "item": "https://devesh-b.github.io/projects/flash-adc/"}
+  ]
+}
+</script>
+
+
+  </main>
+
+  <!-- Back to top -->
+  <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+  <!-- Footer -->
+  <footer class="mt-24 border-t border-base-300">
+    <div class="max-w-4xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <!-- Left: name + location -->
+      <div class="flex flex-col items-center sm:items-start gap-1">
+        <span class="font-heading font-semibold text-sm text-base-content/80">Devesh Bhaskaran</span>
+        <span class="text-xs font-mono text-base-content/60">London, UK · deveshbhaskaran@gmail.com</span>
+        <span class="text-xs font-mono text-base-content/60">Last updated December 2026</span>
+      </div>
+      <!-- Right: social icons -->
+      <div class="flex items-center gap-4">
+        <a href="mailto:deveshbhaskaran@gmail.com" title="Email" class="text-base-content/40 hover:text-accent transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </a>
+        <a href="https://github.com/devesh-b" target="_blank" rel="noopener" title="GitHub" class="text-base-content/40 hover:text-base-content transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/devesh-bhaskaran" target="_blank" rel="noopener" title="LinkedIn" class="text-base-content/40 hover:text-primary transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="https://scholar.google.com/citations?user=gabaBU8AAAAJ" target="_blank" rel="noopener" title="Google Scholar" class="text-base-content/40 hover:text-teal transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 0 1 .665 6.479A11.952 11.952 0 0 0 12 20.055a11.952 11.952 0 0 0-6.824-2.998 12.078 12.078 0 0 1 .665-6.479L12 14z"/></svg>
+        </a>
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" target="_blank" rel="noopener" title="CV" class="text-base-content/40 hover:text-plum transition-colors font-mono text-xs">cv ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Theme logic -->
+  <script>
+    function updateThemeIcon(scheme) {
+      document.getElementById('icon-sun').classList.toggle('hidden', scheme !== 'dark');
+      document.getElementById('icon-moon').classList.toggle('hidden', scheme === 'dark');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.add('color-transition');
+      var current = document.documentElement.getAttribute('data-color-scheme') || 'light';
+      var next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next === 'dark' ? 'academic-dark' : 'academic-light');
+      document.documentElement.setAttribute('data-color-scheme', next);
+      localStorage.setItem('db-theme', next);
+      updateThemeIcon(next);
+      window.setTimeout(function () {
+        document.documentElement.classList.remove('color-transition');
+      }, 350);
+    }
+
+    (function () {
+      updateThemeIcon(document.documentElement.getAttribute('data-color-scheme') || 'light');
+    })();
+  </script>
+
+  <!-- Mobile drawer -->
+  <script>
+    function openMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+
+  <!-- Search -->
+  <script>
+    var _srData = null, _srSel = -1, _srTimer;
+
+    function openSearch() {
+      var modal = document.getElementById('search-modal');
+      var input = document.getElementById('search-input');
+      modal.classList.add('open');
+      input.focus();
+      input.value = '';
+      document.getElementById('search-results').innerHTML = '';
+      _srSel = -1;
+      if (!_srData) {
+        fetch('/search.json').then(function(r) { return r.json(); }).then(function(d) { _srData = d; });
+      }
+    }
+
+    function closeSearch() {
+      document.getElementById('search-modal').classList.remove('open');
+    }
+
+    function _esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function _renderSearch(q) {
+      var box = document.getElementById('search-results');
+      if (!q || !_srData) { box.innerHTML = ''; return; }
+      var ql = q.toLowerCase();
+      var hits = _srData.filter(function(it) {
+        return it.title.toLowerCase().indexOf(ql) !== -1 ||
+               (it.description || '').toLowerCase().indexOf(ql) !== -1 ||
+               (it.tags || []).some(function(t) { return t.toLowerCase().indexOf(ql) !== -1; });
+      }).slice(0, 8);
+      _srSel = -1;
+      if (!hits.length) {
+        box.innerHTML = '<div class="search-empty">No results for "' + _esc(q) + '"</div>';
+        return;
+      }
+      box.innerHTML = hits.map(function(it, i) {
+        var badge = it.type === 'post'
+          ? '<span class="sr-badge sr-post">Post</span>'
+          : '<span class="sr-badge sr-project">Project</span>';
+        return '<a href="' + it.url + '/" class="search-result" data-i="' + i + '" onclick="closeSearch()">' +
+          badge + '<div><div class="sr-title">' + _esc(it.title) + '</div>' +
+          (it.description ? '<div class="sr-desc">' + _esc(it.description) + '</div>' : '') +
+          '</div></a>';
+      }).join('');
+    }
+
+    document.addEventListener('input', function(e) {
+      if (e.target.id !== 'search-input') return;
+      clearTimeout(_srTimer);
+      var val = e.target.value.trim();
+      _srTimer = setTimeout(function() { _renderSearch(val); }, 140);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); return; }
+      if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault(); openSearch(); return;
+      }
+      var modal = document.getElementById('search-modal');
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') { closeSearch(); return; }
+      var rows = modal.querySelectorAll('.search-result');
+      if (!rows.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        _srSel = Math.min(_srSel + 1, rows.length - 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        _srSel = Math.max(_srSel - 1, -1);
+      } else if (e.key === 'Enter' && _srSel >= 0) {
+        e.preventDefault(); rows[_srSel].click(); return;
+      }
+      rows.forEach(function(r, i) { r.classList.toggle('sr-selected', i === _srSel); });
+      if (_srSel >= 0) rows[_srSel].scrollIntoView({ block: 'nearest' });
+    });
+  </script>
+
+  <!-- Scroll-reveal -->
+  <script>
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!window.IntersectionObserver) return;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' });
+      document.querySelectorAll('main .section-panel, main .card-elevated').forEach(function (el) {
+        var rect = el.getBoundingClientRect();
+        if (rect.top >= window.innerHeight * 0.9) {
+          el.classList.add('reveal');
+          observer.observe(el);
+        }
+      });
+    })();
+  </script>
+
+  <!-- Scroll progress + back to top -->
+  <script>
+    (function () {
+      var prog = document.getElementById('scroll-progress');
+      var btt  = document.getElementById('back-to-top');
+      if (!prog && !btt) return;
+      function onScroll() {
+        var scrolled = document.documentElement.scrollTop;
+        var total    = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        if (prog) {
+          prog.style.width = total > 0 ? (scrolled / total * 100) + '%' : '0%';
+          prog.classList.toggle('active', scrolled > 60);
+        }
+        if (btt) btt.classList.toggle('visible', scrolled > window.innerHeight * 0.4);
+      }
+      document.addEventListener('scroll', onScroll, { passive: true });
+    })();
+  </script>
+
+  <!-- Mobile drawer (slide-in from right) -->
+  <div id="drawer-backdrop" onclick="closeMobileDrawer()" aria-hidden="true"></div>
+  <nav id="mobile-drawer" aria-label="Mobile navigation">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-base-300">
+      <span class="font-heading font-semibold text-sm text-base-content">Devesh Bhaskaran</span>
+      <button onclick="closeMobileDrawer()" aria-label="Close menu"
+              class="w-8 h-8 flex items-center justify-center text-base-content/50 hover:text-base-content transition-colors rounded">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:0.75rem 0">
+      
+      
+      
+        
+      
+      <a href="/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        About
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/publications/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Publications
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/projects/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-primary font-medium bg-primary/5">
+        Projects
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/teaching/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Teaching
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/blog/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Blog
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/collaborate/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Collaborate
+      </a>
+      
+      <div class="px-5 pt-5">
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" target="_blank" rel="noopener"
+           class="flex items-center gap-2 text-sm text-base-content/60 hover:text-primary transition-colors font-mono">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Download CV ↗
+        </a>
+      </div>
+    </div>
+  </nav>
+
+</body>
+</html>

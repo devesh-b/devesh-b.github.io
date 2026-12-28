@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="academic-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From heartbeats to a number: what RMSSD measures and what can go wrong | Devesh Bhaskaran</title>
+  <meta name="description" content="Heart rate variability is computed from the timing of individual heartbeats. A look at the signal chain behind one common metric, RMSSD, and at what published validation studies say about how well sensors measure it.">
+  <meta property="og:title" content="From heartbeats to a number: what RMSSD measures and what can go wrong">
+  <meta property="og:description" content="Heart rate variability is computed from the timing of individual heartbeats. A look at the signal chain behind one common metric, RMSSD, and at what published validation studies say about how well sensors measure it.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://devesh-b.github.io/posts/2026-12-16-heart-rate-variability-rmssd">
+  <meta property="og:image" content="https://devesh-b.github.io/assets/img/prof_pic.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="From heartbeats to a number: what RMSSD measures and what can go wrong">
+  <meta name="twitter:description" content="Heart rate variability is computed from the timing of individual heartbeats. A look at the signal chain behind one common metric, RMSSD, and at what published validation studies say about how well sensors measure it.">
+  <meta name="twitter:image" content="https://devesh-b.github.io/assets/img/prof_pic.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232C3E50'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18' font-family='Georgia%2Cserif' fill='white' font-weight='600'%3ED%3C/text%3E%3C/svg%3E">
+
+  <!-- Anti-FOUC: set theme before paint -->
+  <script>
+    (function () {
+      var s = localStorage.getItem('db-theme');
+      var t = s === 'light' ? 'academic-light' : 'academic-dark';
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.setAttribute('data-color-scheme', t === 'academic-dark' ? 'dark' : 'light');
+    })();
+  </script>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+  <link rel="alternate" type="application/atom+xml" title="Devesh Bhaskaran" href="data:text/xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPGZlZWQgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDUvQXRvbSI+CiAgPHRpdGxlPkRldmVzaCBCaGFza2FyYW48L3RpdGxlPgogIDxzdWJ0aXRsZT5QcmVjaXNpb24gYW5hbG9ndWUgYW5kIG1peGVkLXNpZ25hbCBjaXJjdWl0IGRlc2lnbi4gTVNjIHN0dWRlbnQgYXQgSW1wZXJpYWwgQ29sbGVnZSBMb25kb24sIHByZXZpb3VzbHkgYXQgQW5hbG9nIERldmljZXMuIFNlZWtpbmcgUGhEIHBvc2l0aW9ucyBmb3IgMjAyNy48L3N1YnRpdGxlPgogIDxsaW5rIGhyZWY9Imh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvL2ZlZWQueG1sIiByZWw9InNlbGYiIHR5cGU9ImFwcGxpY2F0aW9uL2F0b20reG1sIi8+CiAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vIi8+CiAgPHVwZGF0ZWQ+MjAyNi0xMi0yOFQwMDowMDowMFo8L3VwZGF0ZWQ+CiAgPGlkPmh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvLzwvaWQ+CiAgPGF1dGhvcj4KICAgIDxuYW1lPkRldmVzaCBCaGFza2FyYW48L25hbWU+CiAgPC9hdXRob3I+CiAgCiAgPGVudHJ5PgogICAgPHRpdGxlPkN1cnJlbnQtbW9kZSBvcC1hbXBzOiBnZXR0aW5nIGFyb3VuZCB0aGUgZ2Fpbi1iYW5kd2lkdGggbGltaXQ8L3RpdGxlPgogICAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0yOC1jdXJyZW50LWZlZWRiYWNrLW9wLWFtcHMvIi8+CiAgICA8aWQ+aHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0yOC1jdXJyZW50LWZlZWRiYWNrLW9wLWFtcHMvPC9pZD4KICAgIDx1cGRhdGVkPjIwMjYtMTItMjhUMDA6MDA6MDBaPC91cGRhdGVkPgogICAgCiAgICA8c3VtbWFyeT5XaHkgYSB2b2x0YWdlLWZlZWRiYWNrIG9wLWFtcCB0cmFkZXMgYmFuZHdpZHRoIGZvciBnYWluLCBob3cgYSBjdXJyZW50LWZlZWRiYWNrIG9wLWFtcCBsYXJnZWx5IGF2b2lkcyB0aGF0IHRyYWRlLCBhbmQgd2hhdCB5b3UgZ2l2ZSB1cCBpbiByZXR1cm4uPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFtcGxpZmllcnMiLz4KICAgIAogICAgCiAgPC9lbnRyeT4KICAKICA8ZW50cnk+CiAgICA8dGl0bGU+RnJvbSBoZWFydGJlYXRzIHRvIGEgbnVtYmVyOiB3aGF0IFJNU1NEIG1lYXN1cmVzIGFuZCB3aGF0IGNhbiBnbyB3cm9uZzwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEyLTE2LWhlYXJ0LXJhdGUtdmFyaWFiaWxpdHktcm1zc2QvIi8+CiAgICA8aWQ+aHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMi0xNi1oZWFydC1yYXRlLXZhcmlhYmlsaXR5LXJtc3NkLzwvaWQ+CiAgICA8dXBkYXRlZD4yMDI2LTEyLTE2VDAwOjAwOjAwWjwvdXBkYXRlZD4KICAgIAogICAgPHN1bW1hcnk+SGVhcnQgcmF0ZSB2YXJpYWJpbGl0eSBpcyBjb21wdXRlZCBmcm9tIHRoZSB0aW1pbmcgb2YgaW5kaXZpZHVhbCBoZWFydGJlYXRzLiBBIGxvb2sgYXQgdGhlIHNpZ25hbCBjaGFpbiBiZWhpbmQgb25lIGNvbW1vbiBtZXRyaWMsIFJNU1NELCBhbmQgYXQgd2hhdCBwdWJsaXNoZWQgdmFsaWRhdGlvbiBzdHVkaWVzIHNheSBhYm91dCBob3cgd2VsbCBzZW5zb3JzIG1lYXN1cmUgaXQuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09InNlbnNpbmciLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09IndlYXJhYmxlcyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0ic2lnbmFscyIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAogIDxlbnRyeT4KICAgIDx0aXRsZT5XaGVyZSBhIFNBUiBBREMgc3BlbmRzIGl0cyBlbmVyZ3k8L3RpdGxlPgogICAgPGxpbmsgaHJlZj0iaHR0cHM6Ly9kZXZlc2gtYi5naXRodWIuaW8vcG9zdHMvMjAyNi0xMS0xOC1zYXItYWRjLWVuZXJneS8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTExLTE4LXNhci1hZGMtZW5lcmd5LzwvaWQ+CiAgICA8dXBkYXRlZD4yMDI2LTExLTE4VDAwOjAwOjAwWjwvdXBkYXRlZD4KICAgIAogICAgPHN1bW1hcnk+SG93IGEgc3VjY2Vzc2l2ZS1hcHByb3hpbWF0aW9uIEFEQyB3b3Jrcywgd2h5IGl0IHN1aXRzIHNsb3cgbG93LXBvd2VyIHNlbnNvciBpbnRlcmZhY2VzLCBhbmQgaG93IGNhcGFjaXRvciBzd2l0Y2hpbmcgc2NoZW1lcywgcmVkdW5kYW5jeSBhbmQgY29tcGFyYXRvciBjaG9pY2UgY3V0IHRoZSBlbmVyZ3kgcGVyIGNvbnZlcnNpb24uPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09IkFEQyIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAogIDxlbnRyeT4KICAgIDx0aXRsZT5DaG9wcGVyIHN0YWJpbGlzYXRpb246IGhvdyBwcmVjaXNpb24gYW1wbGlmaWVycyBnZXQgYXJvdW5kIDEvZiBub2lzZTwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEwLTE0LWNob3BwZXItc3RhYmlsaXNhdGlvbi8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI2LTEwLTE0LWNob3BwZXItc3RhYmlsaXNhdGlvbi88L2lkPgogICAgPHVwZGF0ZWQ+MjAyNi0xMC0xNFQwMDowMDowMFo8L3VwZGF0ZWQ+CiAgICAKICAgIDxzdW1tYXJ5PkEgdHV0b3JpYWwgb24gY2hvcHBlci1zdGFiaWxpc2VkIGFtcGxpZmllcnM6IHdoeSBzbG93LCBzbWFsbCBzaWduYWxzIGFyZSBoYXJkIGZvciBDTU9TLCBob3cgY2hvcHBpbmcgbW92ZXMgdGhlIHByb2JsZW0gb3V0IG9mIHRoZSB3YXksIGFuZCB3aGF0IGl0IGNvc3RzIGluIHJpcHBsZSwgYmFuZHdpZHRoIGFuZCBpbnB1dCBpbXBlZGFuY2UuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFuYWxvZyIvPgogICAgCiAgICA8Y2F0ZWdvcnkgdGVybT0iY2lyY3VpdHMiLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImFtcGxpZmllcnMiLz4KICAgIAogICAgCiAgPC9lbnRyeT4KICAKICA8ZW50cnk+CiAgICA8dGl0bGU+U0FUQ09NIHRyYW5zY2VpdmVycyDigJQgaG93IHRoZXkgd29yayBhbmQgd2hlcmUgdGhlIGhhcmQgcHJvYmxlbXMgYXJlPC90aXRsZT4KICAgIDxsaW5rIGhyZWY9Imh0dHBzOi8vZGV2ZXNoLWIuZ2l0aHViLmlvL3Bvc3RzLzIwMjUtMDUtMDEtc2F0Y29tLXRyYW5zY2VpdmVycy8iLz4KICAgIDxpZD5odHRwczovL2RldmVzaC1iLmdpdGh1Yi5pby9wb3N0cy8yMDI1LTA1LTAxLXNhdGNvbS10cmFuc2NlaXZlcnMvPC9pZD4KICAgIDx1cGRhdGVkPjIwMjUtMDUtMDFUMDA6MDA6MDBaPC91cGRhdGVkPgogICAgCiAgICA8c3VtbWFyeT5BIHRlY2huaWNhbCBvdmVydmlldyBvZiBzYXRlbGxpdGUgY29tbXVuaWNhdGlvbiB0cmFuc2NlaXZlciBhcmNoaXRlY3R1cmUsIHdpdGggYSBmb2N1cyBvbiBLYS1iYW5kIHN5c3RlbXMgYW5kIHRoZSBvcGVuIElDIGRlc2lnbiBwcm9ibGVtcyB0aGF0IHN0aWxsIGRvbiYjMzk7dCBoYXZlIGNsZWFuIGFuc3dlcnMuPC9zdW1tYXJ5PgogICAgCiAgICAKICAgIAogICAgPGNhdGVnb3J5IHRlcm09IlJGIi8+CiAgICAKICAgIDxjYXRlZ29yeSB0ZXJtPSJTQVRDT00iLz4KICAgIAogICAgPGNhdGVnb3J5IHRlcm09ImNpcmN1aXRzIi8+CiAgICAKICAgIDxjYXRlZ29yeSB0ZXJtPSJyZXNlYXJjaCIvPgogICAgCiAgICAKICA8L2VudHJ5PgogIAo8L2ZlZWQ+">
+  <link rel="canonical" href="https://devesh-b.github.io/posts/2026-12-16-heart-rate-variability-rmssd">
+  <meta name="theme-color" content="#F0EEE8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Devesh Bhaskaran",
+    "url": "https://devesh-b.github.io/",
+    "email": "deveshbhaskaran@gmail.com",
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "Imperial College London"},
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "PES University"},
+    "sameAs": [
+      "https://github.com/devesh-b",
+      "https://www.linkedin.com/in/devesh-bhaskaran",
+      "https://scholar.google.com/citations?user=gabaBU8AAAAJ"
+    ]
+  }
+  </script>
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "From heartbeats to a number: what RMSSD measures and what can go wrong",
+  "author": {"@type": "Person", "name": "Devesh Bhaskaran", "url": "https://devesh-b.github.io/"},
+  "datePublished": "2026-12-16",
+  "url": "https://devesh-b.github.io/posts/2026-12-16-heart-rate-variability-rmssd/",
+  "description": "Heart rate variability is computed from the timing of individual heartbeats. A look at the signal chain behind one common metric, RMSSD, and at what published validation studies say about how well sensors measure it."
+}
+</script>
+
+  <link rel="stylesheet" crossorigin href="/assets/syntax-BM6jupKB.css">
+</head>
+<body class="min-h-screen bg-base-100 text-base-content antialiased">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+<script>
+(function () {
+  var c = document.getElementById('backdrop'), x = c.getContext('2d');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W, H, stars = [], t = 0;
+  function size() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    stars = [];
+    for (var i = 0, n = Math.min(70, W * H / 16000); i < n; i++)
+      stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() + 0.2, v: Math.random() * 0.1 + 0.02 });
+  }
+  function frame() {
+    var dark = document.documentElement.getAttribute('data-color-scheme') === 'dark';
+    var ink = dark ? '#9db8d6' : '#3b4a66';
+    t += 0.008;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = ink;
+    var base = dark ? 0.35 : 0.18;
+    stars.forEach(function (s) {
+      if (!still) s.y -= s.v;
+      if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; }
+      var quiet = Math.max(0, s.x / W - 0.5) * Math.max(0, 0.5 - s.y / H) * 4;
+      x.globalAlpha = base * (1 - 0.85 * Math.min(1, quiet * 1.6));
+      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.3); x.fill();
+    });
+    x.globalAlpha = 1;
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', function () { size(); if (still) frame(); });
+  frame();
+
+  document.addEventListener('DOMContentLoaded', function () {
+  // Home: signal pulses along the traces of the hero artwork, parallax, pointer light, timeline fill.
+  var pc = document.getElementById('pulses'), data = document.getElementById('hero-paths');
+  if (pc && data) {
+    var D = JSON.parse(data.textContent), cam = D.cam, px = pc.getContext('2d'), hero = pc.closest('.db-hero'), move = pc.parentNode;
+    var cp = Math.cos(cam.p), sp = Math.sin(cam.p), PW, PH, dpr, live = [], seen = true, last = 0, mx = 0, my = 0, tx = 0, ty = 0;
+    function fit() { dpr = Math.min(devicePixelRatio || 1, 2); PW = pc.clientWidth; PH = pc.clientHeight; pc.width = PW * dpr; pc.height = PH * dpr; px.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function proj(X, Y) {
+      var vx = X - cam.c[0], vy = Y - cam.c[1], vz = 0.03 - cam.c[2], zc = vy * cp - vz * sp, yc = vy * sp + vz * cp;
+      var u = cam.f * vx / zc, v = cam.f * yc / zc * cam.a, s = Math.max(PW / cam.a, PH), iw = s * cam.a;
+      return [(PW - iw) / 2 + (u + 1) / 2 * iw, (PH - s) / 2 + (1 - v) / 2 * s, zc];
+    }
+    // Longer traces carry more traffic, so the eye finds the pulses on the main buses.
+    var total = 0, due = 0, lens = D.paths.map(function (q) { var l = Math.hypot(q[2] - q[0], q[3] - q[1]); total += l; return l; });
+    function spawn() {
+      var r = Math.random() * total, i = 0;
+      while (i < lens.length - 1 && (r -= lens[i]) > 0) i++;
+      var q = D.paths[i], rev = Math.random() < 0.5;
+      live.push({ q: rev ? [q[2], q[3], q[0], q[1]] : q, len: lens[i], s: 0, v: 1.7 + Math.random() * 2.1 });
+    }
+    function pulses(now) {
+      var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      tx += (mx - tx) * 0.05; ty += (my - ty) * 0.05;
+      move.style.transform = 'translate3d(' + (-tx * 14).toFixed(2) + 'px,' + (scrollY * 0.28 - ty * 8).toFixed(2) + 'px,0)';
+      px.clearRect(0, 0, PW, PH);
+      if (seen) {
+        due -= dt;
+        if (due <= 0 && live.length < (PW < 700 ? 6 : 10)) { spawn(); due = 0.15 + Math.random() * 0.45; }
+        var dark = document.documentElement.getAttribute('data-color-scheme') === 'dark', rgb = dark ? '225,238,255' : '44,62,80';
+        px.lineCap = 'round';
+        live = live.filter(function (p) {
+          p.s += p.v * dt;
+          var tail = 2.6, a = Math.max(0, p.s - tail) / p.len, b = Math.min(1, p.s / p.len);
+          if (a >= 1) return false;
+          var q = p.q, A = proj(q[0] + (q[2] - q[0]) * a, q[1] + (q[3] - q[1]) * a), B = proj(q[0] + (q[2] - q[0]) * b, q[1] + (q[3] - q[1]) * b);
+          var g = px.createLinearGradient(A[0], A[1], B[0], B[1]), k = Math.min(1, 9 / B[2]);
+          g.addColorStop(0, 'rgba(' + rgb + ',0)'); g.addColorStop(1, 'rgba(' + rgb + ',' + (0.4 + 0.5 * k).toFixed(2) + ')');
+          var sc = Math.max(PW, 900) / 1600;
+          px.strokeStyle = g; px.lineWidth = Math.max(1.4, 44 / B[2] * sc); px.beginPath(); px.moveTo(A[0], A[1]); px.lineTo(B[0], B[1]); px.stroke();
+          if (dark) {
+            var hr = Math.max(5, 230 / B[2] * sc), halo = px.createRadialGradient(B[0], B[1], 0, B[0], B[1], hr);
+            halo.addColorStop(0, 'rgba(' + rgb + ',' + (0.55 * k + 0.15).toFixed(2) + ')'); halo.addColorStop(0.25, 'rgba(' + rgb + ',' + (0.16 * k + 0.05).toFixed(2) + ')'); halo.addColorStop(1, 'rgba(' + rgb + ',0)');
+            px.fillStyle = halo; px.beginPath(); px.arc(B[0], B[1], hr, 0, 6.3); px.fill();
+          }
+          return true;
+        });
+      }
+      requestAnimationFrame(pulses);
+    }
+    fit(); addEventListener('resize', fit);
+    if (!still) {
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(hero);
+      if (matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+      requestAnimationFrame(pulses);
+    }
+  }
+  document.addEventListener('pointermove', function (e) {
+    var t = e.target.closest && e.target.closest('.tilt'); if (!t) return;
+    var r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+  var tl = document.getElementById('timeline');
+  if (tl && !still) {
+    var items = tl.querySelectorAll('.tl-item');
+    var fill = function () {
+      var r = tl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * 0.62 - r.top) / r.height));
+      tl.style.setProperty('--p', p.toFixed(3));
+      items.forEach(function (it) { it.classList.toggle('on', it.getBoundingClientRect().top < innerHeight * 0.62); });
+    };
+    addEventListener('scroll', fill, { passive: true }); fill();
+  } else if (tl) { tl.querySelectorAll('.tl-item').forEach(function (it) { it.classList.add('on'); }); }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (still) return;
+    if ('IntersectionObserver' in window) {
+      var up = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); up.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.rise').forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); up.observe(el); } });
+    }
+    var typed = document.getElementById('typed');
+    if (typed && !still) {
+      var words = JSON.parse(typed.dataset.words), w = 0, n = words[0].length, dir = -1, hold = 30;
+      setInterval(function () {
+        if (hold-- > 0) return;
+        n += dir; typed.textContent = words[w].slice(0, n);
+        if (n === 0) { dir = 1; w = (w + 1) % words.length; }
+        if (n === words[w].length && dir === 1) { dir = -1; hold = 32; }
+      }, 55);
+    }
+  });
+})();
+</script>
+  <!-- Scroll progress bar -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <!-- Search modal -->
+  <div id="search-modal" role="dialog" aria-modal="true" aria-label="Search">
+    <div id="search-backdrop" onclick="closeSearch()"></div>
+    <div id="search-box">
+      <div id="search-input-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0 text-base-content/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" type="text" placeholder="Search posts and projects…" autocomplete="off" spellcheck="false">
+        <kbd style="font-family:var(--font-mono);font-size:0.7rem;padding:0.15rem 0.4rem;background:var(--color-base-200);border:1px solid var(--color-base-300);border-radius:0.25rem;color:var(--color-base-content);opacity:0.5">esc</kbd>
+      </div>
+      <div id="search-results"></div>
+      <div id="search-footer">
+        <span><kbd>↑↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar-blur fixed top-0 left-0 right-0 z-50 border-b border-base-300">
+    <div class="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between w-full">
+
+      <!-- Brand -->
+      <a href="/" class="font-heading font-semibold text-sm text-base-content hover:text-primary transition-colors tracking-tight whitespace-nowrap">
+        Devesh Bhaskaran
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex items-center gap-0.5 lg:gap-1 whitespace-nowrap">
+        
+        
+          
+            
+          
+          <a href="/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            About
+          </a>
+        
+          
+            
+            
+          
+          <a href="/publications/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Publications
+          </a>
+        
+          
+            
+            
+          
+          <a href="/projects/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Projects
+          </a>
+        
+          
+            
+            
+          
+          <a href="/teaching/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Teaching
+          </a>
+        
+          
+            
+            
+          
+          <a href="/blog/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Blog
+          </a>
+        
+          
+            
+            
+          
+          <a href="/collaborate/"
+             class="nav-link  px-2 lg:px-3 py-1.5 rounded text-sm transition-colors text-base-content/75 hover:text-base-content hover:bg-base-200/60">
+            Collaborate
+          </a>
+        
+      </nav>
+
+      <!-- Right actions -->
+      <div class="flex items-center gap-1">
+        <!-- Search -->
+        <button onclick="openSearch()" title="Search (⌘K)"
+                class="hidden lg:flex items-center gap-1.5 px-2 py-1.5 rounded text-sm text-base-content/45 hover:text-base-content transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="text-xs font-mono opacity-60">⌘K</span>
+        </button>
+
+        <!-- CV PDF link -->
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf"
+           target="_blank" rel="noopener"
+           title="Download CV"
+           class="hidden md:flex items-center gap-1.5 px-3 py-1.5 mr-1 whitespace-nowrap rounded-full text-sm font-medium bg-primary text-primary-content hover:opacity-90 transition-opacity">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          PhD CV
+        </a>
+
+        <!-- Theme toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"
+                class="w-9 h-9 flex items-center justify-center rounded text-base-content/50 hover:text-base-content transition-colors">
+          <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Mobile hamburger -->
+        <div class="md:hidden">
+          <button onclick="openMobileDrawer()" aria-label="Open menu"
+                  class="w-9 h-9 flex items-center justify-center rounded text-base-content/50 hover:text-base-content transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main id="main-content" class="pt-14">
+    
+
+
+
+<article class="max-w-4xl mx-auto px-6 py-16">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="mb-8">
+    <ol class="flex items-center gap-1.5 text-xs font-mono text-base-content/40">
+      <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+      <li aria-hidden="true" class="select-none">›</li>
+      <li><a href="/blog/" class="hover:text-primary transition-colors">Blog</a></li>
+      <li aria-hidden="true" class="select-none">›</li>
+      <li class="text-base-content/65 truncate max-w-xs">From heartbeats to a number: what RMSSD measures and what can go wrong</li>
+    </ol>
+  </nav>
+
+  <!-- Header -->
+  <header class="mb-12 max-w-2xl">
+    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-medium mb-4 bg-forest/12 text-forest border border-forest/25">
+      Writing
+    </div>
+    <h1 class="font-heading font-semibold text-3xl md:text-4xl tracking-normal leading-tight text-base-content">
+      From heartbeats to a number: what RMSSD measures and what can go wrong
+    </h1>
+    
+    <p class="mt-3 text-base-content/70 text-base leading-relaxed font-light">Heart rate variability is computed from the timing of individual heartbeats. A look at the signal chain behind one common metric, RMSSD, and at what published validation studies say about how well sensors measure it.</p>
+    
+    <div class="font-mono text-xs text-base-content/50 mt-4 flex flex-wrap items-center gap-3">
+      <span>2026-12-16</span>
+      <span class="opacity-70">~8 min read</span>
+      
+      <span class="opacity-30">·</span>
+      
+      <a href="/tags/sensing.html"
+         class="text-base-content/60 hover:text-primary transition-colors">sensing</a><span class="opacity-50">·</span>
+      
+      <a href="/tags/wearables.html"
+         class="text-base-content/60 hover:text-primary transition-colors">wearables</a><span class="opacity-50">·</span>
+      
+      <a href="/tags/signals.html"
+         class="text-base-content/60 hover:text-primary transition-colors">signals</a>
+      
+      
+    </div>
+  </header>
+
+  <!-- Divider -->
+  <div class="border-t border-base-300 mb-10"></div>
+
+  <!-- Body -->
+  <div class="prose prose-sm md:prose-base prose-dropcap max-w-3xl md:text-justify
+              prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+              prose-headings:font-heading prose-headings:font-semibold prose-headings:tracking-tight
+              prose-headings:text-left
+              prose-code:font-mono prose-code:text-primary
+              dark:prose-invert">
+    <p>Heart rate tells you how many times the heart beats in a minute. Heart rate variability (HRV) describes how much the time between one beat and the next changes. It is generally taken to reflect the activity of the autonomic nervous system, and it is now reported by most consumer wearables alongside resting heart rate <a href="#references">[2]</a> <a href="#references">[3]</a>.</p>
+<p>From an engineering point of view HRV is interesting because it is a much harder measurement than heart rate, even though both come from the same sensor. This post goes through how one common HRV number is computed and why it is so sensitive to errors, using three published validation studies <a href="#references">[1]</a> <a href="#references">[2]</a> <a href="#references">[3]</a>.</p>
+<h2 id="from-waveform-to-intervals">From waveform to intervals</h2>
+<p>The reference measurement is the electrocardiogram (ECG). Each heartbeat produces a sharp, tall feature in the ECG called the R-wave. A detector finds the peak of each R-wave and records the time between consecutive peaks. These are the RR intervals, usually given in milliseconds, and every HRV metric is computed from them.</p>
+<p>One of the most widely used metrics is RMSSD, the root mean square of successive differences. Take each RR interval, subtract the one before it, square the differences, average them and take the square root. Because it only looks at beat-to-beat changes, RMSSD ignores slow trends in heart rate and responds to fast variation. The consumer devices tested in <a href="#references">[3]</a> all report HRV as RMSSD.</p>
+<figure id="fig-hrv-1">
+  <svg class="bf" viewBox="0 0 560 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Synthetic ECG with RR intervals, with all beats detected and with one beat missed" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;overflow:visible">
+    <style>.bf{font-size:13px;--a:#1c5aa0;--b:#b0450c;font-variant-numeric:tabular-nums}[data-theme="academic-dark"] .bf{--a:#7fb5ec;--b:#f0a35e}.bf text{fill:currentColor;stroke:none}.bf .w{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.bf .t{stroke-width:1}.bf .k{stroke-width:2.2}.bf .d{stroke-dasharray:5 4}.bf .g{fill:none;stroke:currentColor;stroke-width:1;opacity:.13}.bf .f{fill:currentColor;stroke:none}.bf .ca{stroke:var(--a)}.bf .cb{stroke:var(--b)}.bf .fa{fill:var(--a)}.bf .fb{fill:var(--b)}.bf text.fa{fill:var(--a)}.bf text.fb{fill:var(--b)}.bf .lt{fill-opacity:.16}.bf .m{opacity:.72}.bf .i{font-style:italic}.bf .s{font-size:.86em}.bf .u{font-size:.72em}.bf .h{font-weight:600}@media (max-width:560px){.bf{font-size:15px}}</style>
+    <text x="8" y="18" class="h">(a)</text>
+    <text x="34" y="18">All beats detected</text>
+    <text x="530" y="18" text-anchor="end" class="h">RMSSD ≈ 40 ms</text>
+    <path class="w" d="M30 82L30.5 82L30.9 82L31.4 82L31.8 81.9L32.3 81.9L32.7 81.9L33.2 81.8L33.6 81.7L34.1 81.6L34.5 81.4L35 81.2L35.5 80.9L35.9 80.6L36.4 80.3L36.8 79.9L37.3 79.4L37.7 79L38.2 78.5L38.6 78.1L39.1 77.8L39.6 77.5L40 77.3L40.5 77.2L40.9 77.2L41.4 77.3L41.8 77.5L42.3 77.8L42.7 78.2L43.2 78.7L43.6 79.1L44.1 79.5L44.6 80L45 80.4L45.5 80.7L45.9 81L46.4 81.2L46.8 81.4L47.3 81.6L47.7 81.7L48.2 81.8L48.7 81.9L49.1 81.9L49.6 81.9L50 82L50.5 82L50.9 82L51.4 82L51.8 82L52.3 82L52.7 82L53.2 82L53.7 82L54.1 82L54.6 82L55 82L55.5 82L55.9 82.1L56.4 82.2L56.8 82.6L57.3 83.4L57.8 84.6L58.2 85.5L58.7 85.5L59.1 83.5L59.6 79L60 71.8L60.5 62L60.9 51.3L61.4 42.3L61.8 38.1L62.3 40.5L62.8 48.5L63.2 59.4L63.7 70.3L64.1 79.2L64.6 85.6L65 89.2L65.5 90.3L65.9 89.3L66.4 87.2L66.9 85.1L67.3 83.5L67.8 82.6L68.2 82.2L68.7 82.1L69.1 82L69.6 82L70 82L70.5 82L70.9 82L71.4 82L71.9 81.9L72.3 81.9L72.8 81.9L73.2 81.9L73.7 81.8L74.1 81.8L74.6 81.7L75 81.6L75.5 81.5L76 81.4L76.4 81.2L76.9 81L77.3 80.8L77.8 80.5L78.2 80.2L78.7 79.9L79.1 79.5L79.6 79L80 78.5L80.5 78L81 77.4L81.4 76.8L81.9 76.2L82.3 75.6L82.8 74.9L83.2 74.2L83.7 73.6L84.1 73L84.6 72.4L85.1 71.9L85.5 71.5L86 71.1L86.4 70.8L86.9 70.6L87.3 70.6L87.8 70.6L88.2 70.7L88.7 70.9L89.1 71.3L89.6 71.7L90.1 72.1L90.5 72.7L91 73.3L91.4 73.9L91.9 74.5L92.3 75.2L92.8 75.9L93.2 76.5L93.7 77.1L94.1 77.7L94.6 78.3L95.1 78.8L95.5 79.2L96 79.7L96.4 80L96.9 80.4L97.3 80.6L97.8 80.9L98.2 81.1L98.7 81.3L99.2 81.4L99.6 81.5L100.1 81.6L100.5 81.7L101 81.8L101.4 81.8L101.9 81.9L102.3 81.9L102.8 81.9L103.2 82L103.7 82L104.2 82L104.6 82L105.1 82L105.5 82L106 82L106.4 82L106.9 82L107.3 82L107.8 82L108.3 82L108.7 82L109.2 82L109.6 82L110.1 82L110.5 82L111 82L111.4 82L111.9 82L112.3 82L112.8 82L113.3 82L113.7 82L114.2 82L114.6 82L115.1 82L115.5 82L116 82L116.4 82L116.9 82L117.4 82L117.8 82L118.3 81.9L118.7 81.9L119.2 81.8L119.6 81.8L120.1 81.7L120.5 81.5L121 81.4L121.4 81.2L121.9 80.9L122.4 80.6L122.8 80.2L123.3 79.8L123.7 79.4L124.2 78.9L124.6 78.5L125.1 78.1L125.5 77.7L126 77.4L126.5 77.2L126.9 77.2L127.4 77.2L127.8 77.3L128.3 77.6L128.7 77.9L129.2 78.3L129.6 78.7L130.1 79.2L130.5 79.6L131 80L131.5 80.4L131.9 80.7L132.4 81L132.8 81.3L133.3 81.5L133.7 81.6L134.2 81.7L134.6 81.8L135.1 81.9L135.6 81.9L136 81.9L136.5 82L136.9 82L137.4 82L137.8 82L138.3 82L138.7 82L139.2 82L139.6 82L140.1 82L140.6 82L141 82L141.5 82L141.9 82L142.4 82.1L142.8 82.3L143.3 82.7L143.7 83.6L144.2 84.7L144.6 85.6L145.1 85.3L145.6 83.1L146 78.2L146.5 70.6L146.9 60.6L147.4 49.9L147.8 41.4L148.3 38.1L148.7 41.3L149.2 49.8L149.7 60.9L150.1 71.6L150.6 80.2L151 86.2L151.5 89.5L151.9 90.2L152.4 89.1L152.8 86.9L153.3 84.9L153.7 83.4L154.2 82.6L154.7 82.2L155.1 82L155.6 82L156 82L156.5 82L156.9 82L157.4 82L157.8 82L158.3 81.9L158.8 81.9L159.2 81.9L159.7 81.9L160.1 81.8L160.6 81.8L161 81.7L161.5 81.6L161.9 81.5L162.4 81.3L162.8 81.2L163.3 81L163.8 80.7L164.2 80.5L164.7 80.2L165.1 79.8L165.6 79.4L166 79L166.5 78.5L166.9 77.9L167.4 77.4L167.9 76.8L168.3 76.1L168.8 75.5L169.2 74.8L169.7 74.2L170.1 73.5L170.6 72.9L171 72.3L171.5 71.8L171.9 71.4L172.4 71.1L172.9 70.8L173.3 70.6L173.8 70.6L174.2 70.6L174.7 70.7L175.1 71L175.6 71.3L176 71.7L176.5 72.2L177 72.8L177.4 73.3L177.9 74L178.3 74.6L178.8 75.3L179.2 75.9L179.7 76.6L180.1 77.2L180.6 77.8L181 78.3L181.5 78.8L182 79.3L182.4 79.7L182.9 80.1L183.3 80.4L183.8 80.7L184.2 80.9L184.7 81.1L185.1 81.3L185.6 81.4L186.1 81.6L186.5 81.7L187 81.7L187.4 81.8L187.9 81.8L188.3 81.9L188.8 81.9L189.2 81.9L189.7 82L190.1 82L190.6 82L191.1 82L191.5 82L192 82L192.4 82L192.9 82L193.3 82L193.8 82L194.2 82L194.7 82L195.2 82L195.6 82L196.1 82L196.5 82L197 82L197.4 82L197.9 82L198.3 82L198.8 82L199.2 82L199.7 82L200.2 82L200.6 82L201.1 82L201.5 82L202 82L202.4 82L202.9 82L203.3 82L203.8 82L204.2 82L204.7 82L205.2 82L205.6 82L206.1 82L206.5 82L207 82L207.4 82L207.9 82L208.3 81.9L208.8 81.9L209.3 81.8L209.7 81.7L210.2 81.6L210.6 81.5L211.1 81.3L211.5 81.1L212 80.8L212.4 80.4L212.9 80.1L213.3 79.6L213.8 79.2L214.3 78.7L214.7 78.3L215.2 77.9L215.6 77.6L216.1 77.3L216.5 77.2L217 77.2L217.4 77.2L217.9 77.4L218.4 77.7L218.8 78L219.3 78.5L219.7 78.9L220.2 79.3L220.6 79.8L221.1 80.2L221.5 80.5L222 80.9L222.4 81.1L222.9 81.4L223.4 81.5L223.8 81.7L224.3 81.8L224.7 81.8L225.2 81.9L225.6 81.9L226.1 82L226.5 82L227 82L227.5 82L227.9 82L228.4 82L228.8 82L229.3 82L229.7 82L230.2 82L230.6 82L231.1 82L231.5 82L232 82L232.5 82.1L232.9 82.4L233.4 83L233.8 84L234.3 85.1L234.7 85.7L235.2 84.7L235.6 81.4L236.1 75.4L236.6 66.7L237 56.1L237.5 45.9L237.9 39.3L238.4 38.6L238.8 44.3L239.3 54.3L239.7 65.5L240.2 75.5L240.6 83L241.1 87.9L241.6 90.1L242 89.9L242.5 88.2L242.9 86L243.4 84.2L243.8 83L244.3 82.4L244.7 82.1L245.2 82L245.7 82L246.1 82L246.6 82L247 82L247.5 82L247.9 82L248.4 81.9L248.8 81.9L249.3 81.9L249.7 81.8L250.2 81.8L250.7 81.7L251.1 81.6L251.6 81.5L252 81.4L252.5 81.3L252.9 81.1L253.4 80.9L253.8 80.6L254.3 80.4L254.7 80L255.2 79.7L255.7 79.2L256.1 78.8L256.6 78.3L257 77.7L257.5 77.1L257.9 76.5L258.4 75.9L258.8 75.2L259.3 74.5L259.8 73.9L260.2 73.3L260.7 72.7L261.1 72.1L261.6 71.7L262 71.3L262.5 70.9L262.9 70.7L263.4 70.6L263.8 70.6L264.3 70.6L264.8 70.8L265.2 71.1L265.7 71.5L266.1 71.9L266.6 72.4L267 73L267.5 73.6L267.9 74.2L268.4 74.9L268.9 75.6L269.3 76.2L269.8 76.8L270.2 77.4L270.7 78L271.1 78.5L271.6 79L272 79.5L272.5 79.9L272.9 80.2L273.4 80.5L273.9 80.8L274.3 81L274.8 81.2L275.2 81.4L275.7 81.5L276.1 81.6L276.6 81.7L277 81.8L277.5 81.8L278 81.9L278.4 81.9L278.9 81.9L279.3 81.9L279.8 82L280.2 82L280.7 82L281.1 82L281.6 82L282 82L282.5 82L283 82L283.4 82L283.9 82L284.3 82L284.8 82L285.2 82L285.7 82L286.1 82L286.6 82L287.1 82L287.5 82L288 82L288.4 82L288.9 82L289.3 82L289.8 82L290.2 82L290.7 82L291.1 82L291.6 82L292.1 81.9L292.5 81.9L293 81.9L293.4 81.8L293.9 81.7L294.3 81.6L294.8 81.4L295.2 81.2L295.7 81L296.2 80.7L296.6 80.3L297.1 79.9L297.5 79.5L298 79.1L298.4 78.6L298.9 78.2L299.3 77.8L299.8 77.5L300.2 77.3L300.7 77.2L301.2 77.2L301.6 77.3L302.1 77.5L302.5 77.8L303 78.2L303.4 78.6L303.9 79L304.3 79.5L304.8 79.9L305.3 80.3L305.7 80.6L306.2 80.9L306.6 81.2L307.1 81.4L307.5 81.6L308 81.7L308.4 81.8L308.9 81.9L309.3 81.9L309.8 81.9L310.3 82L310.7 82L311.2 82L311.6 82L312.1 82L312.5 82L313 82L313.4 82L313.9 82L314.3 82L314.8 82L315.3 82L315.7 82L316.2 82L316.6 82.2L317.1 82.5L317.5 83.3L318 84.3L318.4 85.4L318.9 85.6L319.4 84L319.8 80.1L320.3 73.3L320.7 63.9L321.2 53.2L321.6 43.6L322.1 38.4L322.5 39.6L323 46.8L323.4 57.4L323.9 68.4L324.4 77.8L324.8 84.6L325.3 88.8L325.7 90.3L326.2 89.6L326.6 87.6L327.1 85.5L327.5 83.8L328 82.7L328.5 82.3L328.9 82.1L329.4 82L329.8 82L330.3 82L330.7 82L331.2 82L331.6 82L332.1 81.9L332.5 81.9L333 81.9L333.5 81.9L333.9 81.8L334.4 81.8L334.8 81.7L335.3 81.6L335.7 81.5L336.2 81.4L336.6 81.2L337.1 81L337.6 80.8L338 80.6L338.5 80.3L338.9 79.9L339.4 79.5L339.8 79.1L340.3 78.6L340.7 78.1L341.2 77.5L341.6 76.9L342.1 76.3L342.6 75.7L343 75L343.5 74.4L343.9 73.7L344.4 73.1L344.8 72.5L345.3 72L345.7 71.5L346.2 71.2L346.7 70.9L347.1 70.7L347.6 70.6L348 70.6L348.5 70.7L348.9 70.9L349.4 71.2L349.8 71.6L350.3 72L350.7 72.6L351.2 73.2L351.7 73.8L352.1 74.4L352.6 75.1L353 75.7L353.5 76.4L353.9 77L354.4 77.6L354.8 78.2L355.3 78.7L355.8 79.2L356.2 79.6L356.7 80L357.1 80.3L357.6 80.6L358 80.8L358.5 81.1L358.9 81.2L359.4 81.4L359.8 81.5L360.3 81.6L360.8 81.7L361.2 81.8L361.7 81.8L362.1 81.9L362.6 81.9L363 81.9L363.5 81.9L363.9 82L364.4 82L364.8 82L365.3 82L365.8 82L366.2 82L366.7 82L367.1 82L367.6 82L368 82L368.5 82L368.9 82L369.4 82L369.9 82L370.3 82L370.8 82L371.2 82L371.7 82L372.1 82L372.6 82L373 82L373.5 82L373.9 82L374.4 82L374.9 82L375.3 82L375.8 82L376.2 82L376.7 82L377.1 82L377.6 82L378 82L378.5 82L379 82L379.4 82L379.9 82L380.3 81.9L380.8 81.9L381.2 81.9L381.7 81.8L382.1 81.7L382.6 81.6L383 81.4L383.5 81.2L384 81L384.4 80.7L384.9 80.4L385.3 80L385.8 79.6L386.2 79.1L386.7 78.7L387.1 78.2L387.6 77.9L388.1 77.5L388.5 77.3L389 77.2L389.4 77.2L389.9 77.3L390.3 77.5L390.8 77.8L391.2 78.1L391.7 78.5L392.1 79L392.6 79.4L393.1 79.9L393.5 80.3L394 80.6L394.4 80.9L394.9 81.2L395.3 81.4L395.8 81.6L396.2 81.7L396.7 81.8L397.2 81.9L397.6 81.9L398.1 81.9L398.5 82L399 82L399.4 82L399.9 82L400.3 82L400.8 82L401.2 82L401.7 82L402.2 82L402.6 82L403.1 82L403.5 82L404 82L404.4 82L404.9 82.2L405.3 82.5L405.8 83.2L406.3 84.2L406.7 85.3L407.2 85.6L407.6 84.2L408.1 80.5L408.5 73.9L409 64.7L409.4 54L409.9 44.3L410.3 38.6L410.8 39.3L411.3 46L411.7 56.5L412.2 67.6L412.6 77.1L413.1 84.2L413.5 88.5L414 90.2L414.4 89.7L414.9 87.8L415.4 85.6L415.8 83.9L416.3 82.8L416.7 82.3L417.2 82.1L417.6 82L418.1 82L418.5 82L419 82L419.4 82L419.9 82L420.4 81.9L420.8 81.9L421.3 81.9L421.7 81.9L422.2 81.8L422.6 81.8L423.1 81.7L423.5 81.6L424 81.5L424.4 81.4L424.9 81.2L425.4 81.1L425.8 80.8L426.3 80.6L426.7 80.3L427.2 80L427.6 79.6L428.1 79.1L428.5 78.7L429 78.1L429.5 77.6L429.9 77L430.4 76.4L430.8 75.7L431.3 75.1L431.7 74.4L432.2 73.8L432.6 73.1L433.1 72.6L433.5 72L434 71.6L434.5 71.2L434.9 70.9L435.4 70.7L435.8 70.6L436.3 70.6L436.7 70.7L437.2 70.9L437.6 71.2L438.1 71.5L438.6 72L439 72.5L439.5 73.1L439.9 73.7L440.4 74.4L440.8 75L441.3 75.7L441.7 76.3L442.2 77L442.6 77.6L443.1 78.1L443.6 78.6L444 79.1L444.5 79.5L444.9 79.9L445.4 80.3L445.8 80.6L446.3 80.8L446.7 81L447.2 81.2L447.7 81.4L448.1 81.5L448.6 81.6L449 81.7L449.5 81.8L449.9 81.8L450.4 81.9L450.8 81.9L451.3 81.9L451.7 81.9L452.2 82L452.7 82L453.1 82L453.6 82L454 82L454.5 82L454.9 82L455.4 82L455.8 82L456.3 82L456.8 82L457.2 82L457.7 82L458.1 82L458.6 82L459 82L459.5 82L459.9 82L460.4 82L460.8 82L461.3 82L461.8 82L462.2 82L462.7 82L463.1 82L463.6 82L464 82L464.5 82L464.9 82L465.4 82L465.9 82L466.3 81.9L466.8 81.9L467.2 81.8L467.7 81.7L468.1 81.6L468.6 81.5L469 81.3L469.5 81.1L469.9 80.8L470.4 80.4L470.9 80.1L471.3 79.7L471.8 79.2L472.2 78.8L472.7 78.3L473.1 77.9L473.6 77.6L474 77.4L474.5 77.2L474.9 77.2L475.4 77.2L475.9 77.4L476.3 77.7L476.8 78L477.2 78.4L477.7 78.9L478.1 79.3L478.6 79.8L479 80.2L479.5 80.5L480 80.9L480.4 81.1L480.9 81.4L481.3 81.5L481.8 81.7L482.2 81.8L482.7 81.8L483.1 81.9L483.6 81.9L484 82L484.5 82L485 82L485.4 82L485.9 82L486.3 82L486.8 82L487.2 82L487.7 82L488.1 82L488.6 82L489.1 82L489.5 82L490 82L490.4 82.1L490.9 82.4L491.3 83L491.8 84L492.2 85.1L492.7 85.7L493.1 84.8L493.6 81.6L494.1 75.7L494.5 67.1L495 56.5L495.4 46.3L495.9 39.4L496.3 38.5L496.8 44L497.2 53.9L497.7 65.1L498.2 75.1L498.6 82.8L499.1 87.8L499.5 90.1L500 90L500.4 88.3L500.9 86.1L501.3 84.2L501.8 83L502.2 82.4L502.7 82.1L503.2 82L503.6 82L504.1 82L504.5 82L505 82L505.4 82L505.9 82L506.3 81.9L506.8 81.9L507.3 81.9L507.7 81.8L508.2 81.8L508.6 81.7L509.1 81.6L509.5 81.5L510 81.4L510.4 81.3L510.9 81.1L511.3 80.9L511.8 80.7L512.3 80.4L512.7 80L513.2 79.7L513.6 79.2L514.1 78.8L514.5 78.3L515 77.7L515.4 77.1L515.9 76.5L516.4 75.9L516.8 75.2L517.3 74.6L517.7 73.9L518.2 73.3L518.6 72.7L519.1 72.2L519.5 71.7L520 71.3L520.4 70.9L520.9 70.7L521.4 70.6L521.8 70.6L522.3 70.6L522.7 70.8L523.2 71.1L523.6 71.5L524.1 71.9L524.5 72.4L525 73L525.5 73.6L525.9 74.2L526.4 74.9L526.8 75.5L527.3 76.2L527.7 76.8L528.2 77.4L528.6 78L529.1 78.5L529.5 79L530 79.5"/>
+    <path class="fa" d="M61.9 33L59.2 26.6L64.7 26.6Z"/>
+    <path class="fa" d="M148.3 33L145.6 26.6L151 26.6Z"/>
+    <path class="fa" d="M238.2 33L235.5 26.6L240.9 26.6Z"/>
+    <path class="fa" d="M322.2 33L319.5 26.6L325 26.6Z"/>
+    <path class="fa" d="M410.5 33L407.8 26.6L413.3 26.6Z"/>
+    <path class="fa" d="M496.2 33L493.4 26.6L498.9 26.6Z"/>
+    <path class="w t" d="M62.9 112L147.3 112"/>
+    <path class="w t" d="M61.9 108L61.9 116"/>
+    <path class="w t" d="M148.3 108L148.3 116"/>
+    <text x="105.1" y="129" text-anchor="middle">812 ms</text>
+    <path class="w t" d="M149.3 112L237.2 112"/>
+    <path class="w t" d="M148.3 108L148.3 116"/>
+    <path class="w t" d="M238.2 108L238.2 116"/>
+    <text x="193.2" y="129" text-anchor="middle">845 ms</text>
+    <path class="w t" d="M239.2 112L321.2 112"/>
+    <path class="w t" d="M238.2 108L238.2 116"/>
+    <path class="w t" d="M322.2 108L322.2 116"/>
+    <text x="280.2" y="129" text-anchor="middle">790 ms</text>
+    <path class="w t" d="M323.2 112L409.5 112"/>
+    <path class="w t" d="M322.2 108L322.2 116"/>
+    <path class="w t" d="M410.5 108L410.5 116"/>
+    <text x="366.4" y="129" text-anchor="middle">830 ms</text>
+    <path class="w t" d="M411.5 112L495.2 112"/>
+    <path class="w t" d="M410.5 108L410.5 116"/>
+    <path class="w t" d="M496.2 108L496.2 116"/>
+    <text x="453.4" y="129" text-anchor="middle">805 ms</text>
+    <text x="8" y="156" class="h">(b)</text>
+    <text x="34" y="156">One beat missed</text>
+    <text x="530" y="156" text-anchor="end" class="fb h">RMSSD ≈ 650 ms</text>
+    <path class="w" d="M30 220L30.5 220L30.9 220L31.4 220L31.8 219.9L32.3 219.9L32.7 219.9L33.2 219.8L33.6 219.7L34.1 219.6L34.5 219.4L35 219.2L35.5 218.9L35.9 218.6L36.4 218.3L36.8 217.9L37.3 217.4L37.7 217L38.2 216.5L38.6 216.1L39.1 215.8L39.6 215.5L40 215.3L40.5 215.2L40.9 215.2L41.4 215.3L41.8 215.5L42.3 215.8L42.7 216.2L43.2 216.7L43.6 217.1L44.1 217.5L44.6 218L45 218.4L45.5 218.7L45.9 219L46.4 219.2L46.8 219.4L47.3 219.6L47.7 219.7L48.2 219.8L48.7 219.9L49.1 219.9L49.6 219.9L50 220L50.5 220L50.9 220L51.4 220L51.8 220L52.3 220L52.7 220L53.2 220L53.7 220L54.1 220L54.6 220L55 220L55.5 220L55.9 220.1L56.4 220.2L56.8 220.6L57.3 221.4L57.8 222.6L58.2 223.5L58.7 223.5L59.1 221.5L59.6 217L60 209.8L60.5 200L60.9 189.3L61.4 180.3L61.8 176.1L62.3 178.5L62.8 186.5L63.2 197.4L63.7 208.3L64.1 217.2L64.6 223.6L65 227.2L65.5 228.3L65.9 227.3L66.4 225.2L66.9 223.1L67.3 221.5L67.8 220.6L68.2 220.2L68.7 220.1L69.1 220L69.6 220L70 220L70.5 220L70.9 220L71.4 220L71.9 219.9L72.3 219.9L72.8 219.9L73.2 219.9L73.7 219.8L74.1 219.8L74.6 219.7L75 219.6L75.5 219.5L76 219.4L76.4 219.2L76.9 219L77.3 218.8L77.8 218.5L78.2 218.2L78.7 217.9L79.1 217.5L79.6 217L80 216.5L80.5 216L81 215.4L81.4 214.8L81.9 214.2L82.3 213.6L82.8 212.9L83.2 212.2L83.7 211.6L84.1 211L84.6 210.4L85.1 209.9L85.5 209.5L86 209.1L86.4 208.8L86.9 208.6L87.3 208.6L87.8 208.6L88.2 208.7L88.7 208.9L89.1 209.3L89.6 209.7L90.1 210.1L90.5 210.7L91 211.3L91.4 211.9L91.9 212.5L92.3 213.2L92.8 213.9L93.2 214.5L93.7 215.1L94.1 215.7L94.6 216.3L95.1 216.8L95.5 217.2L96 217.7L96.4 218L96.9 218.4L97.3 218.6L97.8 218.9L98.2 219.1L98.7 219.3L99.2 219.4L99.6 219.5L100.1 219.6L100.5 219.7L101 219.8L101.4 219.8L101.9 219.9L102.3 219.9L102.8 219.9L103.2 220L103.7 220L104.2 220L104.6 220L105.1 220L105.5 220L106 220L106.4 220L106.9 220L107.3 220L107.8 220L108.3 220L108.7 220L109.2 220L109.6 220L110.1 220L110.5 220L111 220L111.4 220L111.9 220L112.3 220L112.8 220L113.3 220L113.7 220L114.2 220L114.6 220L115.1 220L115.5 220L116 220L116.4 220L116.9 220L117.4 220L117.8 220L118.3 219.9L118.7 219.9L119.2 219.8L119.6 219.8L120.1 219.7L120.5 219.5L121 219.4L121.4 219.2L121.9 218.9L122.4 218.6L122.8 218.2L123.3 217.8L123.7 217.4L124.2 216.9L124.6 216.5L125.1 216.1L125.5 215.7L126 215.4L126.5 215.2L126.9 215.2L127.4 215.2L127.8 215.3L128.3 215.6L128.7 215.9L129.2 216.3L129.6 216.7L130.1 217.2L130.5 217.6L131 218L131.5 218.4L131.9 218.7L132.4 219L132.8 219.3L133.3 219.5L133.7 219.6L134.2 219.7L134.6 219.8L135.1 219.9L135.6 219.9L136 219.9L136.5 220L136.9 220L137.4 220L137.8 220L138.3 220L138.7 220L139.2 220L139.6 220L140.1 220L140.6 220L141 220L141.5 220L141.9 220L142.4 220.1L142.8 220.3L143.3 220.7L143.7 221.6L144.2 222.7L144.6 223.6L145.1 223.3L145.6 221.1L146 216.2L146.5 208.6L146.9 198.6L147.4 187.9L147.8 179.4L148.3 176.1L148.7 179.3L149.2 187.8L149.7 198.9L150.1 209.6L150.6 218.2L151 224.2L151.5 227.5L151.9 228.2L152.4 227.1L152.8 224.9L153.3 222.9L153.7 221.4L154.2 220.6L154.7 220.2L155.1 220L155.6 220L156 220L156.5 220L156.9 220L157.4 220L157.8 220L158.3 219.9L158.8 219.9L159.2 219.9L159.7 219.9L160.1 219.8L160.6 219.8L161 219.7L161.5 219.6L161.9 219.5L162.4 219.3L162.8 219.2L163.3 219L163.8 218.7L164.2 218.5L164.7 218.2L165.1 217.8L165.6 217.4L166 217L166.5 216.5L166.9 215.9L167.4 215.4L167.9 214.8L168.3 214.1L168.8 213.5L169.2 212.8L169.7 212.2L170.1 211.5L170.6 210.9L171 210.3L171.5 209.8L171.9 209.4L172.4 209.1L172.9 208.8L173.3 208.6L173.8 208.6L174.2 208.6L174.7 208.7L175.1 209L175.6 209.3L176 209.7L176.5 210.2L177 210.8L177.4 211.3L177.9 212L178.3 212.6L178.8 213.3L179.2 213.9L179.7 214.6L180.1 215.2L180.6 215.8L181 216.3L181.5 216.8L182 217.3L182.4 217.7L182.9 218.1L183.3 218.4L183.8 218.7L184.2 218.9L184.7 219.1L185.1 219.3L185.6 219.4L186.1 219.6L186.5 219.7L187 219.7L187.4 219.8L187.9 219.8L188.3 219.9L188.8 219.9L189.2 219.9L189.7 220L190.1 220L190.6 220L191.1 220L191.5 220L192 220L192.4 220L192.9 220L193.3 220L193.8 220L194.2 220L194.7 220L195.2 220L195.6 220L196.1 220L196.5 220L197 220L197.4 220L197.9 220L198.3 220L198.8 220L199.2 220L199.7 220L200.2 220L200.6 220L201.1 220L201.5 220L202 220L202.4 220L202.9 220L203.3 220L203.8 220L204.2 220L204.7 220L205.2 220L205.6 220L206.1 220L206.5 220L207 220L207.4 220L207.9 220L208.3 219.9L208.8 219.9L209.3 219.8L209.7 219.7L210.2 219.6L210.6 219.5L211.1 219.3L211.5 219.1L212 218.8L212.4 218.4L212.9 218.1L213.3 217.6L213.8 217.2L214.3 216.7L214.7 216.3L215.2 215.9L215.6 215.6L216.1 215.3L216.5 215.2L217 215.2L217.4 215.2L217.9 215.4L218.4 215.7L218.8 216L219.3 216.5L219.7 216.9L220.2 217.3L220.6 217.8L221.1 218.2L221.5 218.5L222 218.9L222.4 219.1L222.9 219.4L223.4 219.5L223.8 219.7L224.3 219.8L224.7 219.8L225.2 219.9L225.6 219.9L226.1 220L226.5 220L227 220L227.5 220L227.9 220L228.4 220L228.8 220L229.3 220L229.7 220L230.2 220L230.6 220L231.1 220L231.5 220L232 220L232.5 220.1L232.9 220.4L233.4 221L233.8 222L234.3 223.1L234.7 223.7L235.2 222.7L235.6 219.4L236.1 213.4L236.6 204.7L237 194.1L237.5 183.9L237.9 177.3L238.4 176.6L238.8 182.3L239.3 192.3L239.7 203.5L240.2 213.5L240.6 221L241.1 225.9L241.6 228.1L242 227.9L242.5 226.2L242.9 224L243.4 222.2L243.8 221L244.3 220.4L244.7 220.1L245.2 220L245.7 220L246.1 220L246.6 220L247 220L247.5 220L247.9 220L248.4 219.9L248.8 219.9L249.3 219.9L249.7 219.8L250.2 219.8L250.7 219.7L251.1 219.6L251.6 219.5L252 219.4L252.5 219.3L252.9 219.1L253.4 218.9L253.8 218.6L254.3 218.4L254.7 218L255.2 217.7L255.7 217.2L256.1 216.8L256.6 216.3L257 215.7L257.5 215.1L257.9 214.5L258.4 213.9L258.8 213.2L259.3 212.5L259.8 211.9L260.2 211.3L260.7 210.7L261.1 210.1L261.6 209.7L262 209.3L262.5 208.9L262.9 208.7L263.4 208.6L263.8 208.6L264.3 208.6L264.8 208.8L265.2 209.1L265.7 209.5L266.1 209.9L266.6 210.4L267 211L267.5 211.6L267.9 212.2L268.4 212.9L268.9 213.6L269.3 214.2L269.8 214.8L270.2 215.4L270.7 216L271.1 216.5L271.6 217L272 217.5L272.5 217.9L272.9 218.2L273.4 218.5L273.9 218.8L274.3 219L274.8 219.2L275.2 219.4L275.7 219.5L276.1 219.6L276.6 219.7L277 219.8L277.5 219.8L278 219.9L278.4 219.9L278.9 219.9L279.3 219.9L279.8 220L280.2 220L280.7 220L281.1 220L281.6 220L282 220L282.5 220L283 220L283.4 220L283.9 220L284.3 220L284.8 220L285.2 220L285.7 220L286.1 220L286.6 220L287.1 220L287.5 220L288 220L288.4 220L288.9 220L289.3 220L289.8 220L290.2 220L290.7 220L291.1 220L291.6 220L292.1 219.9L292.5 219.9L293 219.9L293.4 219.8L293.9 219.7L294.3 219.6L294.8 219.4L295.2 219.2L295.7 219L296.2 218.7L296.6 218.3L297.1 217.9L297.5 217.5L298 217.1L298.4 216.6L298.9 216.2L299.3 215.8L299.8 215.5L300.2 215.3L300.7 215.2L301.2 215.2L301.6 215.3L302.1 215.5L302.5 215.8L303 216.2L303.4 216.6L303.9 217L304.3 217.5L304.8 217.9L305.3 218.3L305.7 218.6L306.2 218.9L306.6 219.2L307.1 219.4L307.5 219.6L308 219.7L308.4 219.8L308.9 219.9L309.3 219.9L309.8 219.9L310.3 220L310.7 220L311.2 220L311.6 220L312.1 220L312.5 220L313 220L313.4 220L313.9 220L314.3 220L314.8 220L315.3 220L315.7 220L316.2 220L316.6 220.2L317.1 220.5L317.5 221.3L318 222.3L318.4 223.4L318.9 223.6L319.4 222L319.8 218.1L320.3 211.3L320.7 201.9L321.2 191.2L321.6 181.6L322.1 176.4L322.5 177.6L323 184.8L323.4 195.4L323.9 206.4L324.4 215.8L324.8 222.6L325.3 226.8L325.7 228.3L326.2 227.6L326.6 225.6L327.1 223.5L327.5 221.8L328 220.7L328.5 220.3L328.9 220.1L329.4 220L329.8 220L330.3 220L330.7 220L331.2 220L331.6 220L332.1 219.9L332.5 219.9L333 219.9L333.5 219.9L333.9 219.8L334.4 219.8L334.8 219.7L335.3 219.6L335.7 219.5L336.2 219.4L336.6 219.2L337.1 219L337.6 218.8L338 218.6L338.5 218.3L338.9 217.9L339.4 217.5L339.8 217.1L340.3 216.6L340.7 216.1L341.2 215.5L341.6 214.9L342.1 214.3L342.6 213.7L343 213L343.5 212.4L343.9 211.7L344.4 211.1L344.8 210.5L345.3 210L345.7 209.5L346.2 209.2L346.7 208.9L347.1 208.7L347.6 208.6L348 208.6L348.5 208.7L348.9 208.9L349.4 209.2L349.8 209.6L350.3 210L350.7 210.6L351.2 211.2L351.7 211.8L352.1 212.4L352.6 213.1L353 213.7L353.5 214.4L353.9 215L354.4 215.6L354.8 216.2L355.3 216.7L355.8 217.2L356.2 217.6L356.7 218L357.1 218.3L357.6 218.6L358 218.8L358.5 219.1L358.9 219.2L359.4 219.4L359.8 219.5L360.3 219.6L360.8 219.7L361.2 219.8L361.7 219.8L362.1 219.9L362.6 219.9L363 219.9L363.5 219.9L363.9 220L364.4 220L364.8 220L365.3 220L365.8 220L366.2 220L366.7 220L367.1 220L367.6 220L368 220L368.5 220L368.9 220L369.4 220L369.9 220L370.3 220L370.8 220L371.2 220L371.7 220L372.1 220L372.6 220L373 220L373.5 220L373.9 220L374.4 220L374.9 220L375.3 220L375.8 220L376.2 220L376.7 220L377.1 220L377.6 220L378 220L378.5 220L379 220L379.4 220L379.9 220L380.3 219.9L380.8 219.9L381.2 219.9L381.7 219.8L382.1 219.7L382.6 219.6L383 219.4L383.5 219.2L384 219L384.4 218.7L384.9 218.4L385.3 218L385.8 217.6L386.2 217.1L386.7 216.7L387.1 216.2L387.6 215.9L388.1 215.5L388.5 215.3L389 215.2L389.4 215.2L389.9 215.3L390.3 215.5L390.8 215.8L391.2 216.1L391.7 216.5L392.1 217L392.6 217.4L393.1 217.9L393.5 218.3L394 218.6L394.4 218.9L394.9 219.2L395.3 219.4L395.8 219.6L396.2 219.7L396.7 219.8L397.2 219.9L397.6 219.9L398.1 219.9L398.5 220L399 220L399.4 220L399.9 220L400.3 220L400.8 220L401.2 220L401.7 220L402.2 220L402.6 220L403.1 220L403.5 220L404 220L404.4 220L404.9 220.2L405.3 220.5L405.8 221.2L406.3 222.2L406.7 223.3L407.2 223.6L407.6 222.2L408.1 218.5L408.5 211.9L409 202.7L409.4 192L409.9 182.3L410.3 176.6L410.8 177.3L411.3 184L411.7 194.5L412.2 205.6L412.6 215.1L413.1 222.2L413.5 226.5L414 228.2L414.4 227.7L414.9 225.8L415.4 223.6L415.8 221.9L416.3 220.8L416.7 220.3L417.2 220.1L417.6 220L418.1 220L418.5 220L419 220L419.4 220L419.9 220L420.4 219.9L420.8 219.9L421.3 219.9L421.7 219.9L422.2 219.8L422.6 219.8L423.1 219.7L423.5 219.6L424 219.5L424.4 219.4L424.9 219.2L425.4 219.1L425.8 218.8L426.3 218.6L426.7 218.3L427.2 218L427.6 217.6L428.1 217.1L428.5 216.7L429 216.1L429.5 215.6L429.9 215L430.4 214.4L430.8 213.7L431.3 213.1L431.7 212.4L432.2 211.8L432.6 211.1L433.1 210.6L433.5 210L434 209.6L434.5 209.2L434.9 208.9L435.4 208.7L435.8 208.6L436.3 208.6L436.7 208.7L437.2 208.9L437.6 209.2L438.1 209.5L438.6 210L439 210.5L439.5 211.1L439.9 211.7L440.4 212.4L440.8 213L441.3 213.7L441.7 214.3L442.2 215L442.6 215.6L443.1 216.1L443.6 216.6L444 217.1L444.5 217.5L444.9 217.9L445.4 218.3L445.8 218.6L446.3 218.8L446.7 219L447.2 219.2L447.7 219.4L448.1 219.5L448.6 219.6L449 219.7L449.5 219.8L449.9 219.8L450.4 219.9L450.8 219.9L451.3 219.9L451.7 219.9L452.2 220L452.7 220L453.1 220L453.6 220L454 220L454.5 220L454.9 220L455.4 220L455.8 220L456.3 220L456.8 220L457.2 220L457.7 220L458.1 220L458.6 220L459 220L459.5 220L459.9 220L460.4 220L460.8 220L461.3 220L461.8 220L462.2 220L462.7 220L463.1 220L463.6 220L464 220L464.5 220L464.9 220L465.4 220L465.9 220L466.3 219.9L466.8 219.9L467.2 219.8L467.7 219.7L468.1 219.6L468.6 219.5L469 219.3L469.5 219.1L469.9 218.8L470.4 218.4L470.9 218.1L471.3 217.7L471.8 217.2L472.2 216.8L472.7 216.3L473.1 215.9L473.6 215.6L474 215.4L474.5 215.2L474.9 215.2L475.4 215.2L475.9 215.4L476.3 215.7L476.8 216L477.2 216.4L477.7 216.9L478.1 217.3L478.6 217.8L479 218.2L479.5 218.5L480 218.9L480.4 219.1L480.9 219.4L481.3 219.5L481.8 219.7L482.2 219.8L482.7 219.8L483.1 219.9L483.6 219.9L484 220L484.5 220L485 220L485.4 220L485.9 220L486.3 220L486.8 220L487.2 220L487.7 220L488.1 220L488.6 220L489.1 220L489.5 220L490 220L490.4 220.1L490.9 220.4L491.3 221L491.8 222L492.2 223.1L492.7 223.7L493.1 222.8L493.6 219.6L494.1 213.7L494.5 205.1L495 194.5L495.4 184.3L495.9 177.4L496.3 176.5L496.8 182L497.2 191.9L497.7 203.1L498.2 213.1L498.6 220.8L499.1 225.8L499.5 228.1L500 228L500.4 226.3L500.9 224.1L501.3 222.2L501.8 221L502.2 220.4L502.7 220.1L503.2 220L503.6 220L504.1 220L504.5 220L505 220L505.4 220L505.9 220L506.3 219.9L506.8 219.9L507.3 219.9L507.7 219.8L508.2 219.8L508.6 219.7L509.1 219.6L509.5 219.5L510 219.4L510.4 219.3L510.9 219.1L511.3 218.9L511.8 218.7L512.3 218.4L512.7 218L513.2 217.7L513.6 217.2L514.1 216.8L514.5 216.3L515 215.7L515.4 215.1L515.9 214.5L516.4 213.9L516.8 213.2L517.3 212.6L517.7 211.9L518.2 211.3L518.6 210.7L519.1 210.2L519.5 209.7L520 209.3L520.4 208.9L520.9 208.7L521.4 208.6L521.8 208.6L522.3 208.6L522.7 208.8L523.2 209.1L523.6 209.5L524.1 209.9L524.5 210.4L525 211L525.5 211.6L525.9 212.2L526.4 212.9L526.8 213.5L527.3 214.2L527.7 214.8L528.2 215.4L528.6 216L529.1 216.5L529.5 217L530 217.5"/>
+    <path class="fa" d="M61.9 171L59.2 164.6L64.7 164.6Z"/>
+    <path class="fa" d="M148.3 171L145.6 164.6L151 164.6Z"/>
+    <path class="fa" d="M238.2 171L235.5 164.6L240.9 164.6Z"/>
+    <path class="w cb" d="M318.2 163L326.2 171"/>
+    <path class="w cb" d="M318.2 171L326.2 163"/>
+    <text x="331.2" y="170" class="fb s">missed</text>
+    <path class="fa" d="M410.5 171L407.8 164.6L413.3 164.6Z"/>
+    <path class="fa" d="M496.2 171L493.4 164.6L498.9 164.6Z"/>
+    <path class="w t" d="M62.9 250L147.3 250"/>
+    <path class="w t" d="M61.9 246L61.9 254"/>
+    <path class="w t" d="M148.3 246L148.3 254"/>
+    <text x="105.1" y="267" text-anchor="middle">812 ms</text>
+    <path class="w t" d="M149.3 250L237.2 250"/>
+    <path class="w t" d="M148.3 246L148.3 254"/>
+    <path class="w t" d="M238.2 246L238.2 254"/>
+    <text x="193.2" y="267" text-anchor="middle">845 ms</text>
+    <path class="w t cb" d="M239.2 250L409.5 250"/>
+    <path class="w t cb" d="M238.2 246L238.2 254"/>
+    <path class="w t cb" d="M410.5 246L410.5 254"/>
+    <text x="324.4" y="267" text-anchor="middle" class="fb h">1620 ms</text>
+    <path class="w t" d="M411.5 250L495.2 250"/>
+    <path class="w t" d="M410.5 246L410.5 254"/>
+    <path class="w t" d="M496.2 246L496.2 254"/>
+    <text x="453.4" y="267" text-anchor="middle">805 ms</text>
+    <path class="w t" d="M30 282L530 282"/>
+    <path class="w t" d="M30 282L30 287"/>
+    <text x="30" y="301" text-anchor="middle" class="s">0</text>
+    <path class="w t" d="M136.4 282L136.4 287"/>
+    <text x="136.4" y="301" text-anchor="middle" class="s">1</text>
+    <path class="w t" d="M242.8 282L242.8 287"/>
+    <text x="242.8" y="301" text-anchor="middle" class="s">2</text>
+    <path class="w t" d="M349.1 282L349.1 287"/>
+    <text x="349.1" y="301" text-anchor="middle" class="s">3</text>
+    <path class="w t" d="M455.5 282L455.5 287"/>
+    <text x="455.5" y="301" text-anchor="middle" class="s">4</text>
+    <path class="w t" d="M30 282L30 284.5"/>
+    <path class="w t" d="M40.6 282L40.6 284.5"/>
+    <path class="w t" d="M51.3 282L51.3 284.5"/>
+    <path class="w t" d="M61.9 282L61.9 284.5"/>
+    <path class="w t" d="M72.6 282L72.6 284.5"/>
+    <path class="w t" d="M83.2 282L83.2 284.5"/>
+    <path class="w t" d="M93.8 282L93.8 284.5"/>
+    <path class="w t" d="M104.5 282L104.5 284.5"/>
+    <path class="w t" d="M115.1 282L115.1 284.5"/>
+    <path class="w t" d="M125.7 282L125.7 284.5"/>
+    <path class="w t" d="M136.4 282L136.4 284.5"/>
+    <path class="w t" d="M147 282L147 284.5"/>
+    <path class="w t" d="M157.7 282L157.7 284.5"/>
+    <path class="w t" d="M168.3 282L168.3 284.5"/>
+    <path class="w t" d="M178.9 282L178.9 284.5"/>
+    <path class="w t" d="M189.6 282L189.6 284.5"/>
+    <path class="w t" d="M200.2 282L200.2 284.5"/>
+    <path class="w t" d="M210.9 282L210.9 284.5"/>
+    <path class="w t" d="M221.5 282L221.5 284.5"/>
+    <path class="w t" d="M232.1 282L232.1 284.5"/>
+    <path class="w t" d="M242.8 282L242.8 284.5"/>
+    <path class="w t" d="M253.4 282L253.4 284.5"/>
+    <path class="w t" d="M264 282L264 284.5"/>
+    <path class="w t" d="M274.7 282L274.7 284.5"/>
+    <path class="w t" d="M285.3 282L285.3 284.5"/>
+    <path class="w t" d="M296 282L296 284.5"/>
+    <path class="w t" d="M306.6 282L306.6 284.5"/>
+    <path class="w t" d="M317.2 282L317.2 284.5"/>
+    <path class="w t" d="M327.9 282L327.9 284.5"/>
+    <path class="w t" d="M338.5 282L338.5 284.5"/>
+    <path class="w t" d="M349.1 282L349.1 284.5"/>
+    <path class="w t" d="M359.8 282L359.8 284.5"/>
+    <path class="w t" d="M370.4 282L370.4 284.5"/>
+    <path class="w t" d="M381.1 282L381.1 284.5"/>
+    <path class="w t" d="M391.7 282L391.7 284.5"/>
+    <path class="w t" d="M402.3 282L402.3 284.5"/>
+    <path class="w t" d="M413 282L413 284.5"/>
+    <path class="w t" d="M423.6 282L423.6 284.5"/>
+    <path class="w t" d="M434.3 282L434.3 284.5"/>
+    <path class="w t" d="M444.9 282L444.9 284.5"/>
+    <path class="w t" d="M455.5 282L455.5 284.5"/>
+    <path class="w t" d="M466.2 282L466.2 284.5"/>
+    <path class="w t" d="M476.8 282L476.8 284.5"/>
+    <path class="w t" d="M487.4 282L487.4 284.5"/>
+    <path class="w t" d="M498.1 282L498.1 284.5"/>
+    <path class="w t" d="M508.7 282L508.7 284.5"/>
+    <path class="w t" d="M519.4 282L519.4 284.5"/>
+    <text x="530" y="316" text-anchor="end">Time (s)</text>
+  </svg>
+  <figcaption style="text-align:left"><strong>Fig. 1.</strong> RR intervals from a synthetic ECG. Triangles mark detected R-peaks. (a) All six beats detected. (b) The same recording with the fourth R-peak missed, so two intervals merge into one of 1620 ms. Illustrative numbers and waveform, not measured data.</figcaption>
+</figure>
+
+<p>In the top trace the five intervals are 812, 845, 790, 830 and 805 ms. The successive differences are +33, −55, +40 and −25 ms, and RMSSD comes out at about 40 ms. The mean heart rate over the same stretch is about 73 beats per minute.</p>
+<h2 id="why-hrv-is-harder-than-heart-rate">Why HRV is harder than heart rate</h2>
+<p>Two things follow from the way RMSSD is built.</p>
+<p><strong>It depends on small differences.</strong> The quantity of interest is tens of milliseconds, sitting on intervals of around a second. The time of each R-peak is only known to the nearest sample, so the sampling rate sets a floor on timing resolution: 2 ms at 500 Hz and 1 ms at 1000 Hz. Both devices in <a href="#references">[1]</a> report RR intervals with 1 ms resolution; in <a href="#references">[2]</a> the chest strap samples at 1000 Hz and the reference ECG at 500 Hz. A heart rate estimate would barely notice a few milliseconds of timing error per beat. A differenced, squared metric notices more.</p>
+<p><strong>One wrong beat is not averaged away.</strong> The bottom trace shows the same recording with a single R-wave missed. Two intervals merge into one of 1620 ms. Over a realistic window of a minute or so, one missed beat would shift the mean heart rate by about one beat per minute. RMSSD in this short example goes from about 40 ms to about 650 ms, because the two enormous differences on either side of the merged interval are squared before averaging. A false extra detection has a similar effect, splitting one interval into two short ones. This is why HRV analysis normally includes an artefact-handling step, and why a recording with too many artefacts may be thrown out rather than corrected. In <a href="#references">[2]</a>, data sets with more than 5% artefacts were excluded, which removed five of the 25 participants from the exercise analysis.</p>
+<h2 id="how-well-do-sensors-do">How well do sensors do?</h2>
+<p><strong>ECG-based chest straps.</strong> Gilgen-Ammann and colleagues <a href="#references">[1]</a> compared a chest-strap heart rate monitor and a three-lead ambulatory (Holter) ECG against visual inspection of the raw ECG, in ten healthy volunteers doing five activities from rest to high intensity. They counted missing and wrongly detected R-peaks by hand. Overall, 99.6% of RR intervals from the chest strap were correct, against 94.6% for the Holter. During the high-intensity activities the Holter fell to 89.8% while the strap held 99.4%. Missing intervals were the most common error. The paper does not pin the difference on a single cause, but it notes that wired electrodes are prone to movement artefacts, meaning noise from the wires moving, even when the wires are taped down. The intervals from the two systems otherwise agreed closely (r = 0.997, with 97.1% of intervals differing by less than 2%).</p>
+<figure id="fig-hrv-2">
+  <svg class="bf" viewBox="0 0 560 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Share of correct RR intervals for a chest strap and a Holter ECG" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;overflow:visible">
+    <style>.bf{font-size:13px;--a:#1c5aa0;--b:#b0450c;font-variant-numeric:tabular-nums}[data-theme="academic-dark"] .bf{--a:#7fb5ec;--b:#f0a35e}.bf text{fill:currentColor;stroke:none}.bf .w{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.bf .t{stroke-width:1}.bf .k{stroke-width:2.2}.bf .d{stroke-dasharray:5 4}.bf .g{fill:none;stroke:currentColor;stroke-width:1;opacity:.13}.bf .f{fill:currentColor;stroke:none}.bf .ca{stroke:var(--a)}.bf .cb{stroke:var(--b)}.bf .fa{fill:var(--a)}.bf .fb{fill:var(--b)}.bf text.fa{fill:var(--a)}.bf text.fb{fill:var(--b)}.bf .lt{fill-opacity:.16}.bf .m{opacity:.72}.bf .i{font-style:italic}.bf .s{font-size:.86em}.bf .u{font-size:.72em}.bf .h{font-weight:600}@media (max-width:560px){.bf{font-size:15px}}</style>
+    <path class="w t" d="M138 126L138 121"/>
+    <text x="138" y="143" text-anchor="middle" class="s">88</text>
+    <path class="g" d="M202.7 34L202.7 126"/>
+    <path class="w t" d="M202.7 126L202.7 121"/>
+    <text x="202.7" y="143" text-anchor="middle" class="s">90</text>
+    <path class="g" d="M267.3 34L267.3 126"/>
+    <path class="w t" d="M267.3 126L267.3 121"/>
+    <text x="267.3" y="143" text-anchor="middle" class="s">92</text>
+    <path class="g" d="M332 34L332 126"/>
+    <path class="w t" d="M332 126L332 121"/>
+    <text x="332" y="143" text-anchor="middle" class="s">94</text>
+    <path class="g" d="M396.7 34L396.7 126"/>
+    <path class="w t" d="M396.7 126L396.7 121"/>
+    <text x="396.7" y="143" text-anchor="middle" class="s">96</text>
+    <path class="g" d="M461.3 34L461.3 126"/>
+    <path class="w t" d="M461.3 126L461.3 121"/>
+    <text x="461.3" y="143" text-anchor="middle" class="s">98</text>
+    <path class="w t" d="M526 126L526 121"/>
+    <text x="526" y="143" text-anchor="middle" class="s">100</text>
+    <text x="128" y="68.5" text-anchor="end">All activities</text>
+    <path class="w t" d="M351.4 64L513.1 64"/>
+    <rect class="fb" x="346.9" y="59.5" width="9" height="9"/>
+    <circle class="fa" cx="513.1" cy="64" r="5"/>
+    <text x="351.4" y="53" text-anchor="middle" class="fb s h">94.6</text>
+    <text x="510.1" y="53" text-anchor="middle" class="fa s h">99.6</text>
+    <text x="128" y="108.5" text-anchor="end">High intensity</text>
+    <path class="w t" d="M196.2 104L506.6 104"/>
+    <rect class="fb" x="191.7" y="99.5" width="9" height="9"/>
+    <circle class="fa" cx="506.6" cy="104" r="5"/>
+    <text x="196.2" y="93" text-anchor="middle" class="fb s h">89.8</text>
+    <text x="503.6" y="93" text-anchor="middle" class="fa s h">99.4</text>
+    <path class="w t" d="M138 126L526 126"/>
+    <path class="w t" d="M138 34L138 126"/>
+    <circle class="fa" cx="146" cy="16" r="5"/>
+    <text x="157" y="20.5">Chest strap</text>
+    <rect class="fb" x="265.5" y="11.5" width="9" height="9"/>
+    <text x="282" y="20.5">Three-lead Holter ECG</text>
+    <text x="332" y="165" text-anchor="middle">Correct RR intervals (%)</text>
+  </svg>
+  <figcaption style="text-align:left"><strong>Fig. 2.</strong> Share of RR intervals judged correct against visual inspection of the raw ECG, over all five activities and during the high-intensity ones. Data from [1], ten volunteers. The axis starts at 88%.</figcaption>
+</figure>
+
+<p>Schaffarczyk and colleagues <a href="#references">[2]</a> compared the same type of chest strap, sampling at 1000 Hz, with a 12-channel ECG sampling at 500 Hz, in 25 participants during rest and a cycling test to exhaustion. For RR intervals the bias was under 1 ms and the limits of agreement were within a few milliseconds. A more elaborate non-linear metric computed from the same intervals agreed less well, especially at high exercise intensity. The authors also point out a practical limitation: a device that stores only RR intervals, without the ECG waveform, gives no way to check afterwards whether a suspicious interval was noise or a genuine irregular beat.</p>
+<p><strong>Optical sensors.</strong> Most wrist and ring devices do not measure the ECG at all. They use photoplethysmography (PPG): LEDs shine into the skin and a photodetector picks up the small change in reflected light as blood volume in the tissue rises and falls with each pulse <a href="#references">[3]</a>. Daily activity and exercise degrade the PPG signal, so it is most trustworthy at rest and during sleep.</p>
+<p>Dial and colleagues <a href="#references">[3]</a> tested five consumer devices against an ECG chest strap during sleep, in 13 adults over 536 nights. The comparison below shows the gap between the two metrics.</p>
+<table>
+<thead>
+<tr>
+<th>Nightly metric</th>
+<th>Agreement with ECG (Lin's CCC)</th>
+<th>Mean absolute percentage error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resting heart rate (four devices)</td>
+<td>0.86 to 0.98</td>
+<td>1.7% to 3.0%</td>
+</tr>
+<tr>
+<td>HRV as RMSSD (five devices)</td>
+<td>0.82 to 0.99</td>
+<td>6.0% to 16.3%</td>
+</tr>
+</tbody>
+</table>
+<figure id="fig-hrv-3">
+  <svg class="bf" viewBox="0 0 560 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Range across consumer devices of agreement and error for resting heart rate and RMSSD" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;overflow:visible">
+    <style>.bf{font-size:13px;--a:#1c5aa0;--b:#b0450c;font-variant-numeric:tabular-nums}[data-theme="academic-dark"] .bf{--a:#7fb5ec;--b:#f0a35e}.bf text{fill:currentColor;stroke:none}.bf .w{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.bf .t{stroke-width:1}.bf .k{stroke-width:2.2}.bf .d{stroke-dasharray:5 4}.bf .g{fill:none;stroke:currentColor;stroke-width:1;opacity:.13}.bf .f{fill:currentColor;stroke:none}.bf .ca{stroke:var(--a)}.bf .cb{stroke:var(--b)}.bf .fa{fill:var(--a)}.bf .fb{fill:var(--b)}.bf text.fa{fill:var(--a)}.bf text.fb{fill:var(--b)}.bf .lt{fill-opacity:.16}.bf .m{opacity:.72}.bf .i{font-style:italic}.bf .s{font-size:.86em}.bf .u{font-size:.72em}.bf .h{font-weight:600}@media (max-width:560px){.bf{font-size:15px}}</style>
+    <path class="w t" d="M116 118L116 113"/>
+    <text x="116" y="135" text-anchor="middle" class="s">0.7</text>
+    <path class="g" d="M176 30L176 118"/>
+    <path class="w t" d="M176 118L176 113"/>
+    <text x="176" y="135" text-anchor="middle" class="s">0.8</text>
+    <path class="g" d="M236 30L236 118"/>
+    <path class="w t" d="M236 118L236 113"/>
+    <text x="236" y="135" text-anchor="middle" class="s">0.9</text>
+    <path class="w t" d="M296 118L296 113"/>
+    <text x="296" y="135" text-anchor="middle" class="s">1.0</text>
+    <path class="w t" d="M116 118L296 118"/>
+    <path class="w t" d="M116 30L116 118"/>
+    <text x="116" y="18" class="s h">(a) Lin's CCC against ECG</text>
+    <rect class="fa" x="212" y="54.5" width="72" height="11" rx="2"/>
+    <text x="207" y="64.5" text-anchor="end" class="s">0.86</text>
+    <text x="289" y="64.5" class="s">0.98</text>
+    <rect class="fb" x="188" y="90.5" width="102" height="11" rx="2"/>
+    <text x="183" y="100.5" text-anchor="end" class="s">0.82</text>
+    <text x="295" y="100.5" class="s">0.99</text>
+    <path class="w t" d="M352 118L352 113"/>
+    <text x="352" y="135" text-anchor="middle" class="s">0</text>
+    <path class="g" d="M397 30L397 118"/>
+    <path class="w t" d="M397 118L397 113"/>
+    <text x="397" y="135" text-anchor="middle" class="s">5</text>
+    <path class="g" d="M442 30L442 118"/>
+    <path class="w t" d="M442 118L442 113"/>
+    <text x="442" y="135" text-anchor="middle" class="s">10</text>
+    <path class="g" d="M487 30L487 118"/>
+    <path class="w t" d="M487 118L487 113"/>
+    <text x="487" y="135" text-anchor="middle" class="s">15</text>
+    <path class="w t" d="M532 118L532 113"/>
+    <text x="532" y="135" text-anchor="middle" class="s">20</text>
+    <path class="w t" d="M352 118L532 118"/>
+    <path class="w t" d="M352 30L352 118"/>
+    <text x="352" y="18" class="s h">(b) Mean absolute error (%)</text>
+    <rect class="fa" x="367.3" y="54.5" width="11.7" height="11" rx="2"/>
+    <text x="384" y="64.5" class="s">1.7 to 3.0</text>
+    <rect class="fb" x="406" y="90.5" width="92.7" height="11" rx="2"/>
+    <text x="401" y="100.5" text-anchor="end" class="s">6.0</text>
+    <text x="503.7" y="100.5" class="s">16.3</text>
+    <text x="108" y="64.5" text-anchor="end">Resting HR</text>
+    <text x="108" y="100.5" text-anchor="end">HRV (RMSSD)</text>
+  </svg>
+  <figcaption style="text-align:left"><strong>Fig. 3.</strong> Range across devices of nightly agreement with an ECG chest strap: (a) Lin's concordance correlation coefficient, where 1 is perfect agreement, and (b) mean absolute percentage error. Resting heart rate covers four devices and RMSSD five. Data from [3].</figcaption>
+</figure>
+
+<p>The same hardware that gets resting heart rate to within two or three percent is off by several times that on HRV, and the spread between devices is much wider. Each device also uses its own proprietary algorithm and its own rule for which part of the night to analyse, which adds another source of disagreement on top of the sensing itself.</p>
+<h2 id="what-to-take-from-this">What to take from this</h2>
+<ul>
+<li>HRV is a timing measurement. Its accuracy is set by how precisely and how reliably each individual beat is located, not by how well the average rate is known.</li>
+<li>Because the metric is built from squared differences, missed and false beats dominate the error budget. Signal quality and artefact handling matter more than raw resolution.</li>
+<li>A good ECG chest strap can match laboratory equipment on RR intervals, and in one study did better than wired electrodes during vigorous movement <a href="#references">[1]</a> <a href="#references">[2]</a>.</li>
+<li>Optical sensors are adequate for heart rate at rest but vary widely on HRV <a href="#references">[3]</a>. An HRV number is hard to interpret without knowing which sensor and which algorithm produced it.</li>
+</ul>
+<p>All three studies were carried out on small groups of healthy adults, so the figures describe what these sensors can do under good conditions, not what they do for every wearer.</p>
+<hr />
+<h2 id="references">References</h2>
+<p>[1] R. Gilgen-Ammann, T. Schweizer and T. Wyss, "RR interval signal quality of a heart rate monitor and an ECG Holter at rest and during exercise," <em>European Journal of Applied Physiology</em>, vol. 119, pp. 1525–1532, 2019. DOI: <a href="https://doi.org/10.1007/s00421-019-04142-5">10.1007/s00421-019-04142-5</a></p>
+<p>[2] M. Schaffarczyk, B. Rogers, R. Reer and T. Gronwald, "Validity of the Polar H10 Sensor for Heart Rate Variability Analysis during Resting State and Incremental Exercise in Recreational Men and Women," <em>Sensors</em>, vol. 22, no. 17, 6536, 2022. DOI: <a href="https://doi.org/10.3390/s22176536">10.3390/s22176536</a></p>
+<p>[3] M. B. Dial, M. E. Hollander, E. A. Vatne, A. M. Emerson, N. A. Edwards and J. A. Hagen, "Validation of nocturnal resting heart rate and heart rate variability in consumer wearables," <em>Physiological Reports</em>, vol. 13, e70527, 2025. DOI: <a href="https://doi.org/10.14814/phy2.70527">10.14814/phy2.70527</a></p>
+  </div>
+
+  <!-- Related posts -->
+  
+  
+  
+    
+      
+        
+      
+        
+      
+        
+      
+    
+  
+    
+  
+    
+      
+        
+      
+        
+      
+        
+      
+    
+  
+    
+      
+        
+      
+        
+      
+        
+      
+    
+  
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+  
+  
+  
+
+  <!-- Prev / Next navigation -->
+  
+  
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+  
+    
+  
+  
+  <div class="mt-12 grid grid-cols-2 gap-3">
+    
+    <a href="/posts/2026-11-18-sar-adc-energy/"
+       class="group flex flex-col gap-1.5 p-4 rounded-xl border border-base-300 hover:border-primary/30 hover:bg-base-200/40 transition-all">
+      <span class="text-xs font-mono text-base-content/40">← Older</span>
+      <span class="text-sm font-medium text-base-content group-hover:text-primary transition-colors leading-snug line-clamp-2">Where a SAR ADC spends its energy</span>
+    </a>
+    
+    
+    <a href="/posts/2026-12-28-current-feedback-op-amps/"
+       class="group flex flex-col gap-1.5 p-4 rounded-xl border border-base-300 hover:border-primary/30 hover:bg-base-200/40 transition-all text-right col-start-2">
+      <span class="text-xs font-mono text-base-content/40">Newer →</span>
+      <span class="text-sm font-medium text-base-content group-hover:text-primary transition-colors leading-snug line-clamp-2">Current-mode op-amps: getting around the gain-bandwidth limit</span>
+    </a>
+    
+  </div>
+  
+  
+
+  <!-- Footer nav + share -->
+  <div class="mt-14 pt-6 border-t border-base-300 flex flex-wrap items-center justify-between gap-4">
+    <a href="/blog/" class="text-xs font-mono text-primary/85 hover:text-primary transition-colors">
+      ← back to all posts
+    </a>
+    <div class="flex items-center gap-4">
+      <span class="text-xs font-mono text-base-content/35">share</span>
+      <a id="share-x" href="#" target="_blank" rel="noopener"
+         class="text-xs font-mono text-base-content/45 hover:text-base-content transition-colors">twitter/x ↗</a>
+      <a id="share-linkedin" href="#" target="_blank" rel="noopener"
+         class="text-xs font-mono text-base-content/45 hover:text-base-content transition-colors">linkedin ↗</a>
+    </div>
+  </div>
+  <script>
+    (function() {
+      var url = encodeURIComponent(window.location.href);
+      var title = encodeURIComponent(document.title);
+      var x = document.getElementById('share-x');
+      var li = document.getElementById('share-linkedin');
+      if (x) x.href = 'https://twitter.com/intent/tweet?text=' + title + '&url=' + url;
+      if (li) li.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + url;
+    })();
+  </script>
+
+</article>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "From heartbeats to a number: what RMSSD measures and what can go wrong",
+  "author": {"@type": "Person", "name": "Devesh Bhaskaran", "url": "https://devesh-b.github.io/"},
+  "datePublished": "2026-12-16",
+  "url": "https://devesh-b.github.io/posts/2026-12-16-heart-rate-variability-rmssd/",
+  "description": "Heart rate variability is computed from the timing of individual heartbeats. A look at the signal chain behind one common metric, RMSSD, and at what published validation studies say about how well sensors measure it."
+}
+</script>
+
+
+  </main>
+
+  <!-- Back to top -->
+  <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+  <!-- Footer -->
+  <footer class="mt-24 border-t border-base-300">
+    <div class="max-w-4xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <!-- Left: name + location -->
+      <div class="flex flex-col items-center sm:items-start gap-1">
+        <span class="font-heading font-semibold text-sm text-base-content/80">Devesh Bhaskaran</span>
+        <span class="text-xs font-mono text-base-content/60">London, UK · deveshbhaskaran@gmail.com</span>
+        <span class="text-xs font-mono text-base-content/60">Last updated December 2026</span>
+      </div>
+      <!-- Right: social icons -->
+      <div class="flex items-center gap-4">
+        <a href="mailto:deveshbhaskaran@gmail.com" title="Email" class="text-base-content/40 hover:text-accent transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </a>
+        <a href="https://github.com/devesh-b" target="_blank" rel="noopener" title="GitHub" class="text-base-content/40 hover:text-base-content transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/devesh-bhaskaran" target="_blank" rel="noopener" title="LinkedIn" class="text-base-content/40 hover:text-primary transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="https://scholar.google.com/citations?user=gabaBU8AAAAJ" target="_blank" rel="noopener" title="Google Scholar" class="text-base-content/40 hover:text-teal transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 0 1 .665 6.479A11.952 11.952 0 0 0 12 20.055a11.952 11.952 0 0 0-6.824-2.998 12.078 12.078 0 0 1 .665-6.479L12 14z"/></svg>
+        </a>
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" target="_blank" rel="noopener" title="CV" class="text-base-content/40 hover:text-plum transition-colors font-mono text-xs">cv ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Theme logic -->
+  <script>
+    function updateThemeIcon(scheme) {
+      document.getElementById('icon-sun').classList.toggle('hidden', scheme !== 'dark');
+      document.getElementById('icon-moon').classList.toggle('hidden', scheme === 'dark');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.add('color-transition');
+      var current = document.documentElement.getAttribute('data-color-scheme') || 'light';
+      var next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next === 'dark' ? 'academic-dark' : 'academic-light');
+      document.documentElement.setAttribute('data-color-scheme', next);
+      localStorage.setItem('db-theme', next);
+      updateThemeIcon(next);
+      window.setTimeout(function () {
+        document.documentElement.classList.remove('color-transition');
+      }, 350);
+    }
+
+    (function () {
+      updateThemeIcon(document.documentElement.getAttribute('data-color-scheme') || 'light');
+    })();
+  </script>
+
+  <!-- Mobile drawer -->
+  <script>
+    function openMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+
+  <!-- Search -->
+  <script>
+    var _srData = null, _srSel = -1, _srTimer;
+
+    function openSearch() {
+      var modal = document.getElementById('search-modal');
+      var input = document.getElementById('search-input');
+      modal.classList.add('open');
+      input.focus();
+      input.value = '';
+      document.getElementById('search-results').innerHTML = '';
+      _srSel = -1;
+      if (!_srData) {
+        fetch('/search.json').then(function(r) { return r.json(); }).then(function(d) { _srData = d; });
+      }
+    }
+
+    function closeSearch() {
+      document.getElementById('search-modal').classList.remove('open');
+    }
+
+    function _esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function _renderSearch(q) {
+      var box = document.getElementById('search-results');
+      if (!q || !_srData) { box.innerHTML = ''; return; }
+      var ql = q.toLowerCase();
+      var hits = _srData.filter(function(it) {
+        return it.title.toLowerCase().indexOf(ql) !== -1 ||
+               (it.description || '').toLowerCase().indexOf(ql) !== -1 ||
+               (it.tags || []).some(function(t) { return t.toLowerCase().indexOf(ql) !== -1; });
+      }).slice(0, 8);
+      _srSel = -1;
+      if (!hits.length) {
+        box.innerHTML = '<div class="search-empty">No results for "' + _esc(q) + '"</div>';
+        return;
+      }
+      box.innerHTML = hits.map(function(it, i) {
+        var badge = it.type === 'post'
+          ? '<span class="sr-badge sr-post">Post</span>'
+          : '<span class="sr-badge sr-project">Project</span>';
+        return '<a href="' + it.url + '/" class="search-result" data-i="' + i + '" onclick="closeSearch()">' +
+          badge + '<div><div class="sr-title">' + _esc(it.title) + '</div>' +
+          (it.description ? '<div class="sr-desc">' + _esc(it.description) + '</div>' : '') +
+          '</div></a>';
+      }).join('');
+    }
+
+    document.addEventListener('input', function(e) {
+      if (e.target.id !== 'search-input') return;
+      clearTimeout(_srTimer);
+      var val = e.target.value.trim();
+      _srTimer = setTimeout(function() { _renderSearch(val); }, 140);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); return; }
+      if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault(); openSearch(); return;
+      }
+      var modal = document.getElementById('search-modal');
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') { closeSearch(); return; }
+      var rows = modal.querySelectorAll('.search-result');
+      if (!rows.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        _srSel = Math.min(_srSel + 1, rows.length - 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        _srSel = Math.max(_srSel - 1, -1);
+      } else if (e.key === 'Enter' && _srSel >= 0) {
+        e.preventDefault(); rows[_srSel].click(); return;
+      }
+      rows.forEach(function(r, i) { r.classList.toggle('sr-selected', i === _srSel); });
+      if (_srSel >= 0) rows[_srSel].scrollIntoView({ block: 'nearest' });
+    });
+  </script>
+
+  <!-- Scroll-reveal -->
+  <script>
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!window.IntersectionObserver) return;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' });
+      document.querySelectorAll('main .section-panel, main .card-elevated').forEach(function (el) {
+        var rect = el.getBoundingClientRect();
+        if (rect.top >= window.innerHeight * 0.9) {
+          el.classList.add('reveal');
+          observer.observe(el);
+        }
+      });
+    })();
+  </script>
+
+  <!-- Scroll progress + back to top -->
+  <script>
+    (function () {
+      var prog = document.getElementById('scroll-progress');
+      var btt  = document.getElementById('back-to-top');
+      if (!prog && !btt) return;
+      function onScroll() {
+        var scrolled = document.documentElement.scrollTop;
+        var total    = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        if (prog) {
+          prog.style.width = total > 0 ? (scrolled / total * 100) + '%' : '0%';
+          prog.classList.toggle('active', scrolled > 60);
+        }
+        if (btt) btt.classList.toggle('visible', scrolled > window.innerHeight * 0.4);
+      }
+      document.addEventListener('scroll', onScroll, { passive: true });
+    })();
+  </script>
+
+  <!-- Mobile drawer (slide-in from right) -->
+  <div id="drawer-backdrop" onclick="closeMobileDrawer()" aria-hidden="true"></div>
+  <nav id="mobile-drawer" aria-label="Mobile navigation">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-base-300">
+      <span class="font-heading font-semibold text-sm text-base-content">Devesh Bhaskaran</span>
+      <button onclick="closeMobileDrawer()" aria-label="Close menu"
+              class="w-8 h-8 flex items-center justify-center text-base-content/50 hover:text-base-content transition-colors rounded">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:0.75rem 0">
+      
+      
+      
+        
+      
+      <a href="/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        About
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/publications/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Publications
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/projects/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Projects
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/teaching/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Teaching
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/blog/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Blog
+      </a>
+      
+      
+      
+        
+        
+      
+      <a href="/collaborate/"
+         class="block px-5 py-3.5 text-sm border-b border-base-300/40 transition-colors
+                text-base-content/70 hover:text-primary hover:bg-base-200/60">
+        Collaborate
+      </a>
+      
+      <div class="px-5 pt-5">
+        <a href="/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" target="_blank" rel="noopener"
+           class="flex items-center gap-2 text-sm text-base-content/60 hover:text-primary transition-colors font-mono">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Download CV ↗
+        </a>
+      </div>
+    </div>
+  </nav>
+
+</body>
+</html>
