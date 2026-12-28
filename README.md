@@ -1,6 +1,6 @@
 # devesh-b.github.io
 
-Personal academic portfolio of **Devesh Bhaskaran** — digital design engineer, IC researcher, and PhD applicant (2027 intake).
+Personal academic portfolio of **Devesh Bhaskaran** — MSc student at Imperial College London, IC design researcher, and PhD applicant (2027 intake).
 
 **[devesh-b.github.io →](https://devesh-b.github.io)**
 

@@ -1,27 +1,21 @@
 ---
 layout: project
 title: "6T SRAM Array"
-description: "6T SRAM cell and array designed and laid out in the SkyWater SKY130A PDK, achieving a 5% improvement in read/write stability margins."
-category: "IC Design"
-tags: [Cadence Virtuoso, SkyWater SKY130A, SRAM, Analog, Layout]
+description: "A 6T SRAM cell and array in the SkyWater SKY130A PDK."
+category: "Silicon, Memory and Bring-up"
+tags: [Cadence Virtuoso, SkyWater SKY130A, SRAM, Layout]
 link: "https://github.com/devesh-b/SRAM-Array"
 ---
 
 ## Overview
 
-A 6-transistor SRAM cell and memory array implemented in the open-source **SkyWater SKY130A PDK**, targeting fabrication-ready layout. The 6T topology is the standard for high-density SRAM: two cross-coupled inverters hold the stored bit, and two access transistors connect to the bitline pair during read and write operations.
+A six-transistor SRAM cell and memory array in the open-source SkyWater SKY130A PDK, designed in Cadence Virtuoso. Tuning the cell improved its read/write stability margins by 5%.
 
 Source: [github.com/devesh-b/SRAM-Array](https://github.com/devesh-b/SRAM-Array)
 
----
-
 ## The 6T cell
 
-The six transistors divide into three pairs:
-
-- **Pull-up network (PU):** two PMOS (MP1, MP2) forming the load devices of each inverter
-- **Pull-down network (PD):** two NMOS (MN1, MN2) forming the drive devices — must be stronger than the access transistors to preserve stored data during a read
-- **Access transistors (AC):** two NMOS (MA1, MA2) gated by the wordline, connecting the cell to BL and BLB
+Two cross-coupled inverters hold the bit, and two access transistors, switched by the wordline, connect it to the bitline pair.
 
 <figure>
 <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;font-family:monospace;font-size:11px;" aria-label="6T SRAM cell schematic">
@@ -120,53 +114,5 @@ The six transistors divide into three pairs:
   <text x="350" y="230" text-anchor="middle" fill="currentColor" opacity="0.26" font-size="10">WL high → MA1/MA2 connect cell to BL/BLB for read or write</text>
   <text x="350" y="246" text-anchor="middle" fill="currentColor" opacity="0.22" font-size="10">β-ratio (PD/AC sizing) governs read stability vs write-ability trade-off</text>
 </svg>
+<figcaption>The six-transistor cell.</figcaption>
 </figure>
-
----
-
-## Layout and DRC/LVS
-
-The cell was drawn in **Cadence Virtuoso** against the SKY130A design rules with attention to:
-
-- **Symmetry:** the two inverters are mirror images in layout to match threshold voltages and prevent SNM asymmetry between hold-'0' and hold-'1' states
-- **Bitline balance:** BL and BLB routing is length-matched to within the DRC minimum to equalise read parasitic capacitance
-- **β-ratio:** access transistor W/L is sized relative to the pull-down NMOS to satisfy the read-stability constraint (cell ratio ≥ 1.5 for SKY130A process targets)
-
-The cell was arrayed into a small macro with row decoder (wordline driver) and column circuitry (sense amplifier + write driver placeholders).
-
----
-
-## Stability results
-
-PVT simulations across SKY130A corner models:
-
-<figure>
-<svg viewBox="0 0 700 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;font-family:monospace;font-size:11px;" aria-label="Read SNM butterfly curve concept">
-  <!-- butterfly curve axes -->
-  <line x1="100" y1="30" x2="100" y2="140" stroke="currentColor" stroke-width="1.2" opacity="0.40"/>
-  <line x1="100" y1="140" x2="310" y2="140" stroke="currentColor" stroke-width="1.2" opacity="0.40"/>
-  <text x="205" y="158" text-anchor="middle" fill="currentColor" opacity="0.35" font-size="10">V_BL</text>
-  <text x="84" y="88" text-anchor="end" fill="currentColor" opacity="0.35" font-size="10" transform="rotate(-90,84,88)">V_Q</text>
-  <!-- butterfly left lobe -->
-  <path d="M100,140 C120,140 150,100 170,80 C185,65 200,60 210,85 C220,110 200,140 180,140 Z"
-        fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
-  <!-- inner square (SNM) -->
-  <rect x="148" y="100" width="30" height="30" fill="currentColor" opacity="0.08" stroke="currentColor" stroke-width="0.8" opacity="0.30" stroke-dasharray="3,2"/>
-  <text x="163" y="119" text-anchor="middle" fill="currentColor" opacity="0.35" font-size="8">SNM</text>
-
-  <!-- optimised curve -->
-  <path d="M100,140 C120,140 155,96 175,74 C190,58 205,54 215,80 C225,106 205,140 183,140 Z"
-        fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.60" stroke-dasharray="5,3"/>
-  <rect x="153" y="93" width="35" height="35" fill="currentColor" opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.40"/>
-  <text x="225" y="105" fill="currentColor" opacity="0.50" font-size="9">+5% SNM</text>
-  <text x="225" y="118" fill="currentColor" opacity="0.35" font-size="8">(optimised β-ratio)</text>
-
-  <text x="400" y="70" fill="currentColor" opacity="0.45" font-size="10">Read SNM improvement:</text>
-  <text x="400" y="88" fill="currentColor" opacity="0.38" font-size="9">• Baseline: standard β-ratio</text>
-  <text x="400" y="104" fill="currentColor" opacity="0.38" font-size="9">• Optimised: PD/AC sizing tuned</text>
-  <text x="400" y="120" fill="currentColor" opacity="0.55" font-size="10">→ 5% larger SNM square</text>
-  <text x="400" y="140" fill="currentColor" opacity="0.28" font-size="9">PVT corners: TT, SS, FF, SF, FS</text>
-</svg>
-</figure>
-
-The 5% SNM improvement comes from tuning the β-ratio (pull-down strength / access transistor strength) to the optimal point for the SKY130A process — improving read stability without degrading write-ability, which requires the access transistor to overpower the pull-up during a write.

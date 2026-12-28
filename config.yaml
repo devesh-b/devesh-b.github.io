@@ -1,7 +1,7 @@
 site_name: "Devesh Bhaskaran"
 author: "Devesh Bhaskaran"
 base_url: "https://devesh-b.github.io"
-description: "Digital Design Engineer at Analog Devices India — working at the boundary where digital, analog, and RF have to learn to live together."
+description: "Precision analogue and mixed-signal circuit design. MSc student at Imperial College London, previously at Analog Devices. Seeking PhD positions for 2027."
 
 theme:
   default: "academic-light"
@@ -19,7 +19,7 @@ theme:
       --color-primary-content: #FFFFFF;
       --color-secondary: #4A5A6A;
       --color-secondary-content: #FFFFFF;
-      --color-accent: #2D6A4F;
+      --color-accent: #2C3E50;
       --color-accent-content: #FFFFFF;
       --color-neutral: #D8D4CE;
       --color-neutral-content: #1A1A1A;
@@ -39,17 +39,17 @@ theme:
       --noise: 0;
     academic-dark: |
       color-scheme: dark;
-      --color-base-100: #131313;
-      --color-base-200: #1E1E1E;
-      --color-base-300: #282828;
-      --color-base-content: #E8E4DD;
-      --color-primary: #7B8FC4;
-      --color-primary-content: #0D1117;
+      --color-base-100: #0b0e14;
+      --color-base-200: #12161f;
+      --color-base-300: #262d3a;
+      --color-base-content: #e4e7ec;
+      --color-primary: #9db8d6;
+      --color-primary-content: #07101f;
       --color-secondary: #5A6A9A;
       --color-secondary-content: #E8E4DD;
-      --color-accent: #5FAD72;
-      --color-accent-content: #0D1A12;
-      --color-neutral: #282828;
+      --color-accent: #9db8d6;
+      --color-accent-content: #07101f;
+      --color-neutral: #1a2238;
       --color-neutral-content: #E8E4DD;
       --color-info: oklch(70% 0.10 220);
       --color-info-content: oklch(95% 0.02 220);
@@ -67,11 +67,9 @@ theme:
       --noise: 0;
 
 fonts:
-  imports:
-    - "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
   families:
     body: "'DM Sans', system-ui, sans-serif"
-    heading: "'Fraunces', Georgia, serif"
+    heading: "'Space Grotesk', system-ui, sans-serif"
     mono: "'IBM Plex Mono', ui-monospace, monospace"
 
 syntax:

@@ -1,340 +1,196 @@
 {% extends "base.html" %}
+{% block jsonld %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+  .hero-art-img { background-image: url(/assets/img/hero-die-dark.webp); }
+  [data-theme="academic-light"] .hero-art-img { background-image: url(/assets/img/hero-die-light.webp); }
+  .contact-art { background-image: url(/assets/img/hero-die-dark-sm.webp); }
+  [data-theme="academic-light"] .contact-art { background-image: url(/assets/img/hero-die-light-sm.webp); }
+  @media (max-width: 700px) {
+    .hero-art-img { background-image: url(/assets/img/hero-die-dark-sm.webp); }
+    [data-theme="academic-light"] .hero-art-img { background-image: url(/assets/img/hero-die-light-sm.webp); }
+  }
+</style>
+{% endblock %}
 {% block content %}
+{% from "thumbs.html" import thumb %}
+{% set cv = "/assets/pdf/Devesh_Bhaskaran_PhD_CV.pdf" %}
+{% macro head(no, title) %}
+<header class="sec-head rise"><span class="sec-no">{{ no }}</span><h2 class="sec-title">{{ title }}</h2><span class="sec-rule" aria-hidden="true"></span></header>
+{% endmacro %}
 
-<div class="max-w-4xl mx-auto px-6">
-
-  <!-- ── Hero ─────────────────────────────────────────────────── -->
-  <section class="hero-section pt-8 pb-6 md:pt-16 md:pb-10">
-    <div class="hero-ambient" aria-hidden="true"></div>
-    <div class="flex flex-col-reverse md:flex-row md:items-start md:justify-between gap-6 md:gap-10 relative" style="z-index:1">
-
-      <!-- Text block -->
-      <div class="flex-1 max-w-xl">
-        <h1 class="font-heading font-semibold text-4xl md:text-5xl tracking-normal text-base-content leading-tight">
-          {{ page.title }}
-        </h1>
-        <p class="mt-4 text-base-content/75 text-base leading-relaxed max-w-md font-light">
-          {{ page.subtitle }}
-        </p>
-        <div class="mt-3 font-mono text-xs text-base-content/55 tracking-wide">
-          {{ page.position }} · {{ page.company }} · {{ page.location }}
-        </div>
-
-        <!-- Status pill -->
-        <div class="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/12 border border-accent/30 text-xs font-mono text-accent">
-          <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse flex-shrink-0"></span>
-          Open to PhD programs · 2027
-        </div>
-
-        <!-- Stats strip -->
-        {% if page.stats %}
-        <div class="mt-3 flex items-center gap-4 text-xs font-mono text-base-content/35">
-          <span>{{ page.stats.publications }} publications</span>
-          <span aria-hidden>·</span>
-          <span>{{ page.stats.projects }} projects</span>
-          <span aria-hidden>·</span>
-          <span>{{ page.stats.roles }}</span>
-        </div>
-        {% endif %}
-
-        <!-- Social links -->
-        <div class="flex items-center gap-3 mt-5">
-          {% for link in page.social_links %}
-          <a href="{{ link.url }}"
-             {% if 'mailto' not in link.url %}target="_blank" rel="noopener noreferrer"{% endif %}
-             title="{{ link.name }}"
-             class="text-base-content/60 hover:text-primary transition-colors">
-            {% include 'icons/' + link.icon + '.html' %}
-          </a>
-          {% endfor %}
-        </div>
-      </div>
-
-      <!-- Profile photo -->
-      {% if page.profile_image %}
-      <div class="flex-shrink-0">
-        <div class="profile-ring-outer">
-          <div class="profile-ring-inner">
-            <img src="{{ page.profile_image }}" alt="{{ page.title }}"
-                 class="w-full h-full object-cover object-center" loading="eager">
-          </div>
-        </div>
-      </div>
-      {% endif %}
+<section class="db-hero">
+  <div class="hero-art" aria-hidden="true">
+    <div class="hero-art-move">
+      <div class="hero-art-img"></div>
+      <canvas id="pulses"></canvas>
     </div>
-  </section>
+  </div>
+  <div class="hero-inner">
+    <p class="hero-kicker"><span class="tick" aria-hidden="true"></span><span><i class="live" aria-hidden="true"></i>{{ page.availability }}</span><span class="tick" aria-hidden="true"></span></p>
+    <h1 class="hero-name" aria-label="{{ page.title }}">
+      {% set ns = namespace(i=0) %}
+      {% for word in page.title.split(' ') %}<span class="word" aria-hidden="true">{% for ch in word %}<span class="ch" style="--i:{{ ns.i }}">{{ ch }}</span>{% set ns.i = ns.i + 1 %}{% endfor %}</span> {% endfor %}
+    </h1>
+    <p class="hero-role"><span id="typed" data-words='{{ page.roles_line | tojson }}'>{{ page.roles_line[0] }}</span><span class="caret" aria-hidden="true"></span></p>
+    <div class="hero-cta">
+      <a class="btn-solid" href="{{ cv }}" target="_blank" rel="noopener">View PhD CV</a>
+      <a class="btn-line" href="mailto:deveshbhaskaran@gmail.com">Get in touch</a>
+    </div>
+  </div>
+  <a href="#about" class="scroll-cue" aria-label="Scroll to about"><span></span></a>
+</section>
+<script type="application/json" id="hero-paths">{% include "hero_paths.json" %}</script>
 
-  <!-- ── About ─────────────────────────────────────────────────── -->
-  <section class="pb-4 pt-6">
-    <div class="section-panel">
-      <div class="eyebrow eyebrow-accent mb-4">About</div>
-      <div class="prose prose-sm md:prose-base max-w-none leading-relaxed text-justify
-                  prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                  prose-headings:text-left
-                  dark:prose-invert">
-        {{ content }}
+<div class="home-wrap">
+
+  <section class="home-section about" id="about">
+    <div class="about-photo rise">
+      <div class="photo-ring">
+        <div class="hero-photo-crop"><img class="hero-photo" src="{{ page.profile_image }}" alt="{{ page.title }}" width="240" height="240"></div>
+      </div>
+      <div class="about-links">
+        {% for link in page.social_links %}{% if link.icon != 'email' %}
+        <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" title="{{ link.name }}" aria-label="{{ link.name }}" class="social">{% include 'icons/' + link.icon + '.html' %}</a>
+        {% endif %}{% endfor %}
       </div>
     </div>
-  </section>
-
-  <!-- ── Education ────────────────────────────────────────────── -->
-  {% if page.education %}
-  <section class="pb-4">
-    <div class="section-panel">
-      <div class="eyebrow eyebrow-accent mb-5">Education</div>
-      <div class="space-y-3">
-        {% for edu in page.education %}
-        {% set is_upcoming = edu.status == 'upcoming' %}
-        {% set has_url = edu.url is defined and edu.url %}
-        {% if has_url %}<a href="{{ edu.url }}" target="_blank" rel="noopener noreferrer"{% else %}<div{% endif %}
-           class="group flex items-start gap-4 p-4 rounded-xl border
-                  {% if is_upcoming %}border-accent/35 bg-accent/5 hover:border-accent/60
-                  {% else %}border-base-300/50 bg-base-200/20 hover:border-base-300/80{% endif %}
-                  transition-all duration-200">
-          <!-- Icon -->
-          <div class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center
-                      {% if is_upcoming %}bg-accent/15 text-accent
-                      {% elif loop.index == 2 %}bg-primary/12 text-primary
-                      {% else %}bg-base-content/8 text-base-content/40{% endif %}">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-              <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838l-2.727 1.17 1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3z"/>
-              <path d="M3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zm5.99 7.176A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
-            </svg>
-          </div>
-          <!-- Text -->
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 mb-0.5">
-              <span class="font-heading font-semibold text-sm text-base-content {% if has_url %}group-hover:text-primary transition-colors{% endif %}">
-                {{ edu.institution }}
-              </span>
-              {% if is_upcoming %}
-              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-accent/15 text-accent leading-none">
-                <span class="w-1 h-1 rounded-full bg-accent animate-pulse"></span>upcoming
-              </span>
-              {% endif %}
-            </div>
-            <div class="text-xs text-base-content/75 leading-snug">{{ edu.degree }}</div>
-            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-mono text-base-content/40">
-              <span>{{ edu.period }}</span>
-              {% if edu.grade %}<span class="opacity-40">·</span><span>{{ edu.grade }}</span>{% endif %}
-            </div>
-            {% if edu.honors %}
-            <div class="mt-1 text-[11px] font-mono text-base-content/40">{{ edu.honors }}</div>
-            {% endif %}
-          </div>
-        {% if has_url %}</a>{% else %}</div>{% endif %}
-        {% endfor %}
-      </div>
+    <div class="rise">
+      <h2 class="about-lead">{{ page.headline }}</h2>
+      <p class="about-sub">{{ page.subtitle }}</p>
+      <div class="flex flex-wrap gap-2 mt-5">{% for i in page.interests %}<span class="chip">{{ i }}</span>{% endfor %}</div>
+      <p class="thesis">{{ page.thesis }}</p>
     </div>
-  </section>
-  {% endif %}
-
-  <!-- ── Research Interests ───────────────────────────────────── -->
-  <section class="pb-4">
-    <div class="section-panel">
-      <div class="eyebrow eyebrow-accent eyebrow-accent-amber mb-5">Research Interests</div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-
-      <!-- Analog & RF IC Design -->
-      <div class="card-elevated group border border-accent/30 rounded-xl p-5 bg-accent/5 hover:border-accent/60">
-        <div class="w-full h-14 mb-4 text-accent overflow-hidden">
-          <svg viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" aria-hidden="true">
-            <rect x="34" y="10" width="52" height="36" rx="2" stroke="currentColor" stroke-width="1.4" opacity="0.40"/>
-            <line x1="44" y1="10" x2="44" y2="3"  stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="54" y1="10" x2="54" y2="3"  stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="66" y1="10" x2="66" y2="3"  stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="76" y1="10" x2="76" y2="3"  stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="44" y1="46" x2="44" y2="53" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="54" y1="46" x2="54" y2="53" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="66" y1="46" x2="66" y2="53" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="76" y1="46" x2="76" y2="53" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="34" y1="22" x2="27" y2="22" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="34" y1="34" x2="27" y2="34" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="86" y1="22" x2="93" y2="22" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="86" y1="34" x2="93" y2="34" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <line x1="44" y1="28" x2="76" y2="28" stroke="currentColor" stroke-width="0.8" opacity="0.18"/>
-            <line x1="60" y1="14" x2="60" y2="42" stroke="currentColor" stroke-width="0.8" opacity="0.18"/>
-            <circle cx="39" cy="15" r="2" fill="currentColor" opacity="0.30"/>
-            <polyline points="27,22 18,22 18,50 8,50" stroke="currentColor" stroke-width="0.8" opacity="0.15" fill="none"/>
-            <polyline points="93,34 102,34 102,6 112,6" stroke="currentColor" stroke-width="0.8" opacity="0.15" fill="none"/>
-          </svg>
-        </div>
-        <h3 class="font-heading font-semibold text-sm text-accent mb-1">Analog & RF IC Design</h3>
-        <p class="text-xs text-base-content/65 leading-relaxed">Oscillator design, VCO-based ADCs, Ka-band circuits in sub-100nm CMOS nodes.</p>
-      </div>
-
-      <!-- Digital SoC & RTL -->
-      <div class="card-elevated group border border-primary/30 rounded-xl p-5 bg-primary/5 hover:border-primary/60">
-        <div class="w-full h-14 mb-4 text-primary overflow-hidden">
-          <svg viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" aria-hidden="true">
-            <polyline points="4,16 14,16 14,6 26,6 26,16 38,16 38,6 50,6 50,16 62,16 62,6 74,6 74,16 86,16 86,6 98,6 98,16 112,16"
-                      stroke="currentColor" stroke-width="1.4" opacity="0.38" fill="none"/>
-            <polyline points="4,32 18,32 18,24 46,24 46,32 72,32 72,24 98,24 98,32 112,32"
-                      stroke="currentColor" stroke-width="1.4" opacity="0.25" fill="none"/>
-            <polyline points="4,48 22,48 22,40 42,40 42,48 64,48 64,40 84,40 84,48 112,48"
-                      stroke="currentColor" stroke-width="1.4" opacity="0.16" fill="none"/>
-          </svg>
-        </div>
-        <h3 class="font-heading font-semibold text-sm text-primary mb-1">Digital SoC & RTL Design</h3>
-        <p class="text-xs text-base-content/65 leading-relaxed">RISC-V processors, embedded SoC architectures, SystemVerilog verification.</p>
-      </div>
-
-      <!-- Signal Processing & Systems -->
-      <div class="card-elevated group border border-plum/30 rounded-xl p-5 bg-plum/5 hover:border-plum/60">
-        <div class="w-full h-14 mb-4 text-plum overflow-hidden">
-          <svg viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" aria-hidden="true">
-            <circle cx="18" cy="14" r="5" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <circle cx="18" cy="28" r="5" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <circle cx="18" cy="42" r="5" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
-            <circle cx="56" cy="21" r="5" stroke="currentColor" stroke-width="1.4" opacity="0.28"/>
-            <circle cx="56" cy="35" r="5" stroke="currentColor" stroke-width="1.4" opacity="0.28"/>
-            <circle cx="94" cy="28" r="5" stroke="currentColor" stroke-width="1.4" opacity="0.38"/>
-            <line x1="23" y1="14" x2="51" y2="21" stroke="currentColor" stroke-width="0.75" opacity="0.16"/>
-            <line x1="23" y1="14" x2="51" y2="35" stroke="currentColor" stroke-width="0.75" opacity="0.16"/>
-            <line x1="23" y1="28" x2="51" y2="21" stroke="currentColor" stroke-width="0.75" opacity="0.16"/>
-            <line x1="23" y1="28" x2="51" y2="35" stroke="currentColor" stroke-width="0.75" opacity="0.16"/>
-            <line x1="23" y1="42" x2="51" y2="21" stroke="currentColor" stroke-width="0.75" opacity="0.16"/>
-            <line x1="23" y1="42" x2="51" y2="35" stroke="currentColor" stroke-width="0.75" opacity="0.16"/>
-            <line x1="61" y1="21" x2="89" y2="28" stroke="currentColor" stroke-width="0.75" opacity="0.16"/>
-            <line x1="61" y1="35" x2="89" y2="28" stroke="currentColor" stroke-width="0.75" opacity="0.16"/>
-            <polyline points="99,28 110,28 110,14 120,14" stroke="currentColor" stroke-width="0.8" opacity="0.14" fill="none"/>
-            <polyline points="99,28 110,28 110,42 120,42" stroke="currentColor" stroke-width="0.8" opacity="0.14" fill="none"/>
-          </svg>
-        </div>
-        <h3 class="font-heading font-semibold text-sm text-plum mb-1">Signal Processing & ML</h3>
-        <p class="text-xs text-base-content/65 leading-relaxed">RF signal processing, learning-based demodulation, SATCOM system modelling.</p>
-      </div>
-
-      </div>
-    </div>
+    <ul class="highlights">
+      {% for h in page.highlights %}<li class="glass tilt rise" style="--d:{{ loop.index0 }}"><span class="hl-pin" aria-hidden="true"></span>{{ h }}</li>{% endfor %}
+    </ul>
   </section>
 
-  <!-- ── Skills & Tools ──────────────────────────────────────── -->
-  {% if page.skills %}
-  <section class="pb-4">
-    <div class="section-panel">
-      <div class="eyebrow eyebrow-accent eyebrow-accent-amber mb-5">Skills &amp; Tools</div>
-      {% set chip_ns = namespace(i=0) %}
-      <div class="space-y-4">
-        {% for group in page.skills %}
-        <div>
-          <div class="text-xs font-mono text-base-content/45 mb-2 uppercase tracking-wider">{{ group.category }}</div>
-          <div class="flex flex-wrap gap-2">
-            {% for tool in group.tools %}
-            <span class="skill-chip px-2.5 py-1 rounded-md text-xs font-mono border
-                         bg-{{ group.color }}/8 text-{{ group.color }} border-{{ group.color }}/25"
-                  style="--chip-delay: {{ chip_ns.i * 40 }}ms">{{ tool }}</span>
-            {% set chip_ns.i = chip_ns.i + 1 %}
-            {% endfor %}
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
+  <section class="home-section split">
+    {{ head("01", "Background") }}
+    <div class="story rise">{{ content | safe }}</div>
   </section>
-  {% endif %}
-
-  <!-- ── Journey (timeline) ────────────────────────────────────── -->
-  {% if page.news %}
-  <section class="pb-4">
-    <div class="section-panel">
-      <div class="eyebrow eyebrow-accent eyebrow-accent-teal mb-5">Journey</div>
-      <div class="pl-4 timeline-track space-y-8">
-        {% for item in page.news %}
-        <div class="timeline-item relative pl-6" style="--item-delay: {{ loop.index0 * 80 }}ms">
-          <div class="absolute -left-[5px] top-[6px] w-2.5 h-2.5 rounded-full bg-primary border-2 border-base-100"></div>
-          <div class="font-mono text-xs text-base-content/60 uppercase tracking-wider mb-1">{{ item.date }}</div>
-          <p class="text-sm text-base-content/85 leading-relaxed">
-            {{ item.text }}
-            {% if item.links %}
-            —
-            {% for lnk in item.links %}
-            <a href="{{ lnk.url }}" target="_blank" rel="noopener"
-               class="text-primary hover:underline">{{ lnk.text }}</a>{% if not loop.last %},{% endif %}
-            {% endfor %}
-            {% endif %}
-          </p>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-  {% endif %}
-
-  <!-- ── Selected publications ────────────────────────────────── -->
-  {% if page.featured_pubs %}
-  <section class="pb-4">
-    <div class="section-panel">
-      <div class="eyebrow eyebrow-accent eyebrow-accent-plum mb-5">Selected Work</div>
-      <div class="border-t border-base-300/60">
-        {% for pub in page.featured_pubs %}
-        <a href="https://doi.org/{{ pub.doi }}" target="_blank" rel="noopener"
-           class="group flex items-start gap-5 py-5 border-b border-base-300/60 hover:pl-1 hover:-mx-1 hover:px-1 hover:bg-base-200/40 rounded transition-all duration-200">
-          <span class="pub-abbr bg-accent/12 text-accent mt-0.5 flex-shrink-0 w-14 px-1.5 py-0.5 rounded text-center">{{ pub.abbr }}</span>
-          <div class="min-w-0">
-            <p class="text-sm font-medium text-base-content leading-snug group-hover:text-primary transition-colors">
-              {{ pub.title }}
-            </p>
-            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-base-content/55">
-              <span>{{ pub.venue }}</span>
-              <span class="hidden sm:inline opacity-40">·</span>
-              <span>{{ pub.coauthors }}</span>
-            </div>
-          </div>
-        </a>
-        {% endfor %}
-      </div>
-      <div class="mt-5">
-        <a href="/publications/" class="text-xs font-mono text-accent hover:text-accent/75 transition-colors">
-          view all publications →
-        </a>
-      </div>
-    </div>
-  </section>
-  {% endif %}
-
-  <!-- ── Latest blog post ──────────────────────────────────────── -->
-  {% if posts %}
-  <section class="pb-10">
-    <div class="section-panel">
-      <div class="eyebrow eyebrow-accent eyebrow-accent-forest mb-5">From the Blog</div>
-      {% set latest = posts[0] %}
-      <a href="{{ latest.url }}/"
-         class="group flex items-baseline gap-6 py-4 border-b border-base-300/60 hover:pl-1 hover:-mx-1 hover:px-1 hover:bg-base-200/40 rounded transition-all duration-200">
-        <span class="font-mono text-xs text-base-content/50 flex-shrink-0 w-24 tabular-nums">{{ latest.date }}</span>
-        <div class="min-w-0">
-          <h3 class="font-heading font-medium text-base text-base-content group-hover:text-primary transition-colors leading-snug">
-            {{ latest.title }}
-          </h3>
-          {% if latest.description %}
-          <p class="mt-1 text-sm text-base-content/65 leading-relaxed line-clamp-1">{{ latest.description }}</p>
-          {% endif %}
-        </div>
-      </a>
-      <div class="mt-5">
-        <a href="/blog/" class="text-xs font-mono text-accent hover:text-accent/75 transition-colors">
-          browse all posts →
-        </a>
-      </div>
-    </div>
-  </section>
-  {% endif %}
 
 </div>
 
-<script>
-  /* ── Timeline stagger reveal ─────────────────────────────────── */
-  (function () {
-    var track = document.querySelector('.timeline-track');
-    if (!track) return;
-    var observer = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) {
-        track.classList.add('timeline-ready');
-        observer.disconnect();
-      }
-    }, { threshold: 0.12 });
-    observer.observe(track);
-  })();
-</script>
+<section class="band" id="work">
+  <div class="home-wrap">
+    {{ head("02", "Selected work") }}
+    {% for w in page.selected_work %}
+    <a class="feature rise{% if loop.index0 % 2 %} flip{% endif %}" href="{{ w.url }}">
+      {% if w.image %}
+      <div class="feature-media tone-{{ w.tone }}">
+        <img src="{{ w.image }}" alt="{{ w.alt }}" loading="lazy" data-img-sizes="(min-width: 900px) 640px, 92vw">
+      </div>
+      {% else %}
+      <div class="feature-media tone-draw">{{ thumb(w.slug, w.title) }}</div>
+      {% endif %}
+      <div class="feature-body">
+        <div class="feature-no">{{ '%02d' % loop.index }}</div>
+        <div class="feature-meta">{{ w.meta }}</div>
+        <h3 class="feature-title">{{ w.title }}</h3>
+        <p class="feature-text">{{ w.text }}</p>
+        <span class="feature-go">View project <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+    {% endfor %}
+    <p class="text-sm"><a class="more" href="/projects/">All projects <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
 
+<div class="home-wrap">
+
+  <section class="home-section">
+    {{ head("03", "Publications") }}
+    <div class="pub-grid">
+      {% for pub in page.featured_pubs %}
+      <a class="pub-card glass tilt rise" href="https://doi.org/{{ pub.doi }}" target="_blank" rel="noopener" style="--d:{{ loop.index0 }}">
+        <span class="pub-no" aria-hidden="true">{{ '%02d' % loop.index }}</span>
+        <span class="feature-meta">{{ pub.venue }}</span>
+        <span class="pub-title">{{ pub.title }}</span>
+        <span class="muted">{{ pub.coauthors }}</span>
+        <span class="pub-go" aria-hidden="true">↗</span>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="mt-8 text-sm"><a class="more" href="/publications/">Abstracts and BibTeX <span aria-hidden="true">→</span></a></p>
+  </section>
+
+  <section class="home-section">
+    {{ head("04", "Experience") }}
+    <ol class="xp" id="timeline">
+      <span class="tl-fill" aria-hidden="true"></span>
+      {% for e in page.experience %}
+      <li class="tl-item rise">
+        <span class="tl-node" aria-hidden="true"></span>
+        <div class="tl-when">{{ e.period }}</div>
+        <div class="tl-card glass">
+          <h3 class="font-heading font-semibold text-lg leading-snug">{{ e.role }}</h3>
+          <div class="tl-org">{{ e.org }}</div>
+          <p class="muted mt-2">{{ e.text }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="home-section">
+    {{ head("05", "Education") }}
+    <div class="edu-grid">
+      {% for edu in page.education %}
+      <div class="edu-card glass tilt rise{% if edu.status == 'current' %} now{% endif %}" style="--d:{{ loop.index0 % 2 }}">
+        <div class="tl-when">{{ edu.period }}</div>
+        <h3 class="font-heading font-semibold text-lg leading-snug mt-2">{% if edu.url %}<a class="hover:text-primary" href="{{ edu.url }}" target="_blank" rel="noopener">{{ edu.institution }}</a>{% else %}{{ edu.institution }}{% endif %}</h3>
+        <p class="muted mt-1">{{ edu.degree }}{% if edu.grade %} · {{ edu.grade }}{% endif %}</p>
+        {% if edu.honors %}<p class="muted mt-1">{{ edu.honors }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="home-section duo">
+    <div>
+      {{ head("06", "Awards") }}
+      <ul class="awards">
+        {% for a in page.awards %}
+        <li class="rise"><span>{{ a.name }}</span><span class="tl-when">{{ a.year }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      {{ head("07", "Skills") }}
+      {% for s in page.skills %}
+      <div class="skill rise">
+        <div class="tl-when">{{ s.category }}</div>
+        <div class="flex flex-wrap gap-2 mt-2.5">{% for t in s.tools %}<span class="chip">{{ t }}</span>{% endfor %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="home-section">
+    {{ head("08", "News") }}
+    {% for n in page.news %}
+    <div class="row rise">
+      <div class="row-when">{{ n.date }}</div>
+      <div class="leading-relaxed">{{ n.text }}
+        {% if n.links %}{% for l in n.links %}<a class="text-primary hover:underline ml-1" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.text }} ↗</a>{% endfor %}{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+</div>
+
+<section class="contact" id="contact">
+  <div class="contact-art" aria-hidden="true"></div>
+  <div class="contact-inner rise">
+    <h2 class="contact-title">Contact</h2>
+    <p class="contact-text">I am looking for PhD positions for 2027 entry in precision analogue and mixed-signal circuit design. If our interests overlap, I would like to hear from you.</p>
+    <div class="hero-cta">
+      <a class="btn-solid" href="mailto:deveshbhaskaran@gmail.com">deveshbhaskaran@gmail.com</a>
+      <a class="btn-line" href="{{ cv }}" target="_blank" rel="noopener">View PhD CV</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

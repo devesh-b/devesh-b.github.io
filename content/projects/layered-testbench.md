@@ -1,117 +1,111 @@
 ---
 layout: project
 title: "Layered Testbench for 4-bit Shift Register"
-description: "Structured SystemVerilog verification environment for a 4-bit shift register using a layered testbench architecture."
-category: "Digital Design"
-tags: [SystemVerilog, UVM-style, Verification, Testbench]
+description: "A layered SystemVerilog testbench structure for a 4-bit shift register."
+category: "Arithmetic, Reliability and Verification"
+tags: [SystemVerilog, Verification, Testbench]
 link: "https://github.com/devesh-b/Layered_Testbench_4_Bit_Shift_Register"
 ---
 
 ## Overview
 
-A layered SystemVerilog testbench for a 4-bit shift register, structured around the separation-of-concerns principle that underpins modern UVM-based verification. The testbench decomposes stimulus generation and response checking into five discrete, independently reusable layers.
+A class-based SystemVerilog testbench, organised in the layers that UVM formalises, built around a small design so that the structure is the point of the exercise.
 
 Source: [github.com/devesh-b/Layered_Testbench_4_Bit_Shift_Register](https://github.com/devesh-b/Layered_Testbench_4_Bit_Shift_Register)
 
----
+## Design under test
 
-## Testbench architecture
+A 4-bit register with asynchronous reset and synchronous parallel load. When not loading, it shifts left by one and fills with zero.
 
-<figure>
-<svg viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;font-family:monospace;font-size:11px;" aria-label="5-layer verification architecture">
-  <!-- Layer 5: Generator (top) -->
-  <rect x="160" y="20" width="380" height="46" rx="4" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
-  <text x="350" y="40" text-anchor="middle" fill="currentColor" opacity="0.50" font-size="11" font-weight="bold">Generator</text>
-  <text x="350" y="56" text-anchor="middle" fill="currentColor" opacity="0.32" font-size="9">Randomised / directed transaction objects — no interface knowledge</text>
-
-  <!-- arrow down -->
-  <line x1="350" y1="66" x2="350" y2="86" stroke="currentColor" stroke-width="1.2" opacity="0.30"/>
-  <polygon points="346,83 350,91 354,83" fill="currentColor" opacity="0.30"/>
-  <text x="420" y="80" fill="currentColor" opacity="0.24" font-size="8">Transaction objects</text>
-
-  <!-- Layer 4: Driver -->
-  <rect x="160" y="91" width="380" height="46" rx="4" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.4" opacity="0.42"/>
-  <text x="350" y="111" text-anchor="middle" fill="currentColor" opacity="0.48" font-size="11" font-weight="bold">Driver</text>
-  <text x="350" y="127" text-anchor="middle" fill="currentColor" opacity="0.30" font-size="9">Translates transactions → pin-level signal toggles · handles clock-edge timing</text>
-
-  <!-- arrow down -->
-  <line x1="350" y1="137" x2="350" y2="157" stroke="currentColor" stroke-width="1.2" opacity="0.28"/>
-  <polygon points="346,154 350,162 354,154" fill="currentColor" opacity="0.28"/>
-  <text x="420" y="151" fill="currentColor" opacity="0.22" font-size="8">Pin-level signals</text>
-
-  <!-- Layer 3: Interface + DUT (centre, highlighted) -->
-  <rect x="120" y="162" width="460" height="56" rx="4" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.8" opacity="0.60"/>
-  <text x="280" y="185" text-anchor="middle" fill="currentColor" opacity="0.65" font-size="11" font-weight="bold">Interface + DUT</text>
-  <text x="280" y="200" text-anchor="middle" fill="currentColor" opacity="0.40" font-size="9">SV interface bundles signals · DUT is the 4-bit shift register under test</text>
-  <!-- DUT box inside -->
-  <rect x="450" y="170" width="110" height="40" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.2" opacity="0.50"/>
-  <text x="505" y="188" text-anchor="middle" fill="currentColor" opacity="0.55" font-size="9">4-bit Shift Reg</text>
-  <text x="505" y="201" text-anchor="middle" fill="currentColor" opacity="0.32" font-size="8">DUT (RTL)</text>
-
-  <!-- arrow down -->
-  <line x1="350" y1="218" x2="350" y2="238" stroke="currentColor" stroke-width="1.2" opacity="0.25"/>
-  <polygon points="346,235 350,243 354,235" fill="currentColor" opacity="0.25"/>
-  <text x="420" y="232" fill="currentColor" opacity="0.20" font-size="8">Observed transactions</text>
-
-  <!-- Layer 2: Monitor -->
-  <rect x="160" y="243" width="380" height="46" rx="4" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.4" opacity="0.36"/>
-  <text x="350" y="263" text-anchor="middle" fill="currentColor" opacity="0.42" font-size="11" font-weight="bold">Monitor</text>
-  <text x="350" y="279" text-anchor="middle" fill="currentColor" opacity="0.26" font-size="9">Passively observes DUT outputs · packages into transaction objects (mirrors driver abstraction)</text>
-
-  <!-- arrow down -->
-  <line x1="350" y1="289" x2="350" y2="309" stroke="currentColor" stroke-width="1.2" opacity="0.22"/>
-  <polygon points="346,306 350,314 354,306" fill="currentColor" opacity="0.22"/>
-
-  <!-- Layer 1: Scoreboard (bottom) -->
-  <rect x="160" y="314" width="380" height="20" rx="3" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.3" opacity="0.32"/>
-  <text x="350" y="327" text-anchor="middle" fill="currentColor" opacity="0.38" font-size="10" font-weight="bold">Scoreboard — compares observed vs reference model · PASS / FAIL</text>
-
-  <!-- Reference model side annotation -->
-  <text x="58" y="80" text-anchor="end" fill="currentColor" opacity="0.28" font-size="9">No interface</text>
-  <text x="58" y="92" text-anchor="end" fill="currentColor" opacity="0.24" font-size="9">knowledge</text>
-  <text x="58" y="254" text-anchor="end" fill="currentColor" opacity="0.28" font-size="9">Passive —</text>
-  <text x="58" y="266" text-anchor="end" fill="currentColor" opacity="0.24" font-size="9">no driving</text>
-</svg>
-</figure>
-
----
-
-## Layer responsibilities
-
-**Generator:** Produces randomised or directed `transaction` objects — simple data structures carrying the fields that describe one DUT operation (serial input bit, load data word, shift enable, reset). Has no knowledge of the DUT interface or timing — it produces abstract intent.
-
-**Driver:** Receives transaction objects from the generator via a mailbox. Translates each transaction into precise pin-level signal assignments relative to the active clock edge. Responsible for setup and hold time compliance.
-
-**Interface:** A SystemVerilog `interface` block bundling all DUT signals — `clk`, `rst_n`, `serial_in`, `load`, `data_in[3:0]`, `serial_out`, `q[3:0]`. Provides a single clean boundary between the testbench hierarchy and the RTL. The driver writes through the interface; the monitor reads through it.
-
-**Monitor:** Passively samples the interface on each clock edge. Packages each observed output state into a transaction object that mirrors the driver's abstraction level. Never drives any signal — strictly observational.
-
-**Scoreboard:** Maintains a software reference model of the shift register (a simple 4-bit shift register in pure SystemVerilog). For each transaction received from the monitor, the scoreboard computes the expected output and compares against the observed output. Logs mismatches and maintains a running pass/fail count.
-
----
-
-## What this demonstrates
-
-```systemverilog
-// Generator produces abstract transactions
-class ShiftTransaction;
-  rand bit  serial_in;
-  rand bit  load_en;
-  rand logic [3:0] load_data;
-endclass
-
-// Scoreboard holds the reference model
-class Scoreboard;
-  logic [3:0] expected_q;
-
-  task check(ShiftTransaction obs_t);
-    // update reference model
-    if (obs_t.load_en) expected_q = obs_t.load_data;
-    else               expected_q = {expected_q[2:0], obs_t.serial_in};
-    // compare
-    if (dut_out !== expected_q) $error("MISMATCH ...");
-  endtask
-endclass
+```verilog
+always @(posedge clk or posedge reset) begin
+  if (reset)     shift_register <= 4'b0000;
+  else if (load) shift_register <= parallel_data_in;
+  else           shift_register <= {shift_register[2:0], 1'b0};
+end
 ```
 
-The layered structure enables **coverage-driven verification**: a new constraint class can be dropped in at the generator layer (e.g., force long runs of consecutive 1s to check shift boundary behaviour) without touching the driver, interface, monitor, or scoreboard. Each layer has a single, well-defined invariant.
+| Port | Direction | Width | Function |
+|---|---|---|---|
+| `clk` | in | 1 | Rising-edge clock |
+| `reset` | in | 1 | Asynchronous clear, active high |
+| `load` | in | 1 | Parallel load when high, shift when low |
+| `parallel_data_in` | in | 4 | Value to load |
+| `serial_data_out` | out | 4 | The full register contents |
+
+## Testbench structure
+
+<figure>
+<svg viewBox="0 0 560 200" role="img" aria-label="Transaction flow through the testbench" style="width:100%;max-width:560px;font-family:monospace;font-size:12px" fill="none" stroke="currentColor" stroke-width="1.3">
+<rect x="10" y="20" width="120" height="40" rx="5"/><text x="70.0" y="44.0" text-anchor="middle" fill="currentColor" stroke="none">Generator</text>
+<rect x="220" y="20" width="120" height="40" rx="5"/><text x="280.0" y="44.0" text-anchor="middle" fill="currentColor" stroke="none">Driver</text>
+<rect x="430" y="20" width="120" height="40" rx="5"/><text x="490.0" y="44.0" text-anchor="middle" fill="currentColor" stroke="none">Interface</text>
+<rect x="430" y="140" width="120" height="40" rx="5"/><text x="490.0" y="164.0" text-anchor="middle" fill="currentColor" stroke="none">Shift register</text>
+<rect x="220" y="140" width="120" height="40" rx="5"/><text x="280.0" y="164.0" text-anchor="middle" fill="currentColor" stroke="none">Monitor</text>
+<rect x="10" y="140" width="120" height="40" rx="5"/><text x="70.0" y="164.0" text-anchor="middle" fill="currentColor" stroke="none">Scoreboard</text>
+<path d="M130 40H214"/><path d="M220 40l-7 -4v8z" fill="currentColor" stroke="none"/>
+<path d="M340 40H424"/><path d="M430 40l-7 -4v8z" fill="currentColor" stroke="none"/>
+<path d="M490 60V134"/><path d="M490 140l-4 -7h8z" fill="currentColor" stroke="none"/>
+<path d="M430 160H346"/><path d="M340 160l7 -4v8z" fill="currentColor" stroke="none"/>
+<path d="M220 160H136"/><path d="M130 160l7 -4v8z" fill="currentColor" stroke="none"/>
+<path d="M460 60V100H280V134"/><path d="M280 140l-4 -7h8z" fill="currentColor" stroke="none"/>
+</svg>
+<figcaption>Transaction flow through the testbench.</figcaption>
+</figure>
+
+| Component | Role |
+|---|---|
+| Transaction | Randomised `load` and 4-bit parallel data, with load on about one cycle in four |
+| Generator | Randomises transactions and puts them in a mailbox |
+| Driver | Drives one transaction per clock through a clocking block |
+| Monitor | Samples the interface every cycle and forwards it through a second mailbox |
+| Scoreboard | Predicts the output from the inputs alone, compares every cycle and collects coverage |
+| Environment | Builds the components and runs them in parallel |
+
+The interface has separate clocking blocks for the driver and the monitor, which fix the signal directions and sampling times for each side.
+
+## Stimulus
+
+```systemverilog
+rand logic       load;
+rand logic [3:0] parallel_data_in;
+
+// Load about one cycle in four, so that shifting gets exercised too
+constraint load_mix { load dist {1'b1 := 1, 1'b0 := 3}; }
+```
+
+A uniform choice would reload the register every other cycle and rarely shift a value all the way out. Weighting shift three to one gives longer shift runs.
+
+## Timing
+
+The driver writes through a clocking block, so each new stimulus is applied just after a clock edge. The monitor samples with a 1-step input skew: the inputs it records are the ones the register captures on that edge, and the output is the value just before it. The scoreboard therefore compares first and then predicts the next value.
+
+## Checking
+
+```systemverilog
+if (trans.serial_data_out !== expected) begin
+  errors++;
+  $error("expected %h, got %h", expected, trans.serial_data_out);
+end
+
+// Predict the output after this clock edge from the inputs only
+expected = trans.load ? trans.parallel_data_in : {expected[2:0], 1'b0};
+```
+
+The model is built only from monitored inputs, so a fault in the design cannot leak into the expected value. A covergroup records the `load` and data values that were exercised.
+
+## Results
+
+| Run | Cycles | Mismatches |
+|---|---|---|
+| Design as written | 200 | 0 |
+| Shift direction deliberately reversed | 200 | 84 |
+
+The second run shows that the scoreboard actually catches a broken design.
+
+## Running it
+
+```sh
+verilator --binary --timing --top-module top design.sv testbench.sv
+./obj_dir/Vtop
+```

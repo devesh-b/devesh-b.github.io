@@ -14,30 +14,42 @@ This is a brief technical survey of how Ka-band SATCOM transceivers are structur
 
 ## The basic architecture
 
-<figure>
-  <svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:720px;font-family:monospace;font-size:12px;">
-    <rect x="10" y="30" width="80" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-    <text x="50" y="55" text-anchor="middle" fill="currentColor">ANT</text>
-    <line x1="90" y1="50" x2="120" y2="50" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-    <rect x="120" y="30" width="80" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-    <text x="160" y="55" text-anchor="middle" fill="currentColor">LNA</text>
-    <line x1="200" y1="50" x2="230" y2="50" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-    <rect x="230" y="30" width="80" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-    <text x="270" y="55" text-anchor="middle" fill="currentColor">MIXER</text>
-    <line x1="310" y1="50" x2="340" y2="50" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-    <rect x="340" y="30" width="80" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-    <text x="380" y="55" text-anchor="middle" fill="currentColor">VGA</text>
-    <line x1="420" y1="50" x2="450" y2="50" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-    <rect x="450" y="30" width="80" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-    <text x="490" y="55" text-anchor="middle" fill="currentColor">ADC</text>
-    <line x1="530" y1="50" x2="560" y2="50" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-    <rect x="560" y="30" width="100" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-    <text x="610" y="55" text-anchor="middle" fill="currentColor">BASEBAND</text>
-    <rect x="230" y="120" width="80" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4,2" opacity="0.5"/>
-    <text x="270" y="145" text-anchor="middle" fill="currentColor">LO / PLL</text>
-    <line x1="270" y1="120" x2="270" y2="70" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4,2" opacity="0.4"/>
-    <text x="360" y="190" text-anchor="middle" fill="currentColor" opacity="0.4" font-size="11">Ka-band receive chain — LO/PLL shown as the critical shared block</text>
+<figure id="fig-satcom-1">
+  <svg class="bf" viewBox="0 0 560 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ka-band receive chain with the local oscillator" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;overflow:visible">
+    <style>.bf{font-size:13px;--a:#1c5aa0;--b:#b0450c;font-variant-numeric:tabular-nums}[data-theme="academic-dark"] .bf{--a:#7fb5ec;--b:#f0a35e}.bf text{fill:currentColor;stroke:none}.bf .w{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.bf .t{stroke-width:1}.bf .k{stroke-width:2.2}.bf .d{stroke-dasharray:5 4}.bf .g{fill:none;stroke:currentColor;stroke-width:1;opacity:.13}.bf .f{fill:currentColor;stroke:none}.bf .ca{stroke:var(--a)}.bf .cb{stroke:var(--b)}.bf .fa{fill:var(--a)}.bf .fb{fill:var(--b)}.bf text.fa{fill:var(--a)}.bf text.fb{fill:var(--b)}.bf .lt{fill-opacity:.16}.bf .m{opacity:.72}.bf .i{font-style:italic}.bf .s{font-size:.86em}.bf .u{font-size:.72em}.bf .h{font-weight:600}@media (max-width:560px){.bf{font-size:15px}}</style>
+    <path class="w" d="M40 78V30M28 30H52L40 50L28 30"/>
+    <path class="w" d="M40 78L84 78"/>
+    <path class="w" d="M84 56L126 78L84 100Z"/>
+    <path class="w" d="M126 78L162 78"/>
+    <circle class="w" cx="176" cy="78" r="14"/>
+    <path class="w t" d="M169 71L183 85"/>
+    <path class="w t" d="M169 85L183 71"/>
+    <path class="w" d="M190 78L228 78"/>
+    <path class="w" d="M228 56L270 78L228 100Z"/>
+    <path class="w t" d="M222 102L258 52"/>
+    <path class="f" d="M258 52L256.7 57.9L252.9 55.1Z"/>
+    <path class="w" d="M270 78L308 78"/>
+    <rect class="w" x="308" y="58" width="58" height="40" rx="3"/>
+    <text x="337" y="82.5" text-anchor="middle">ADC</text>
+    <path class="w" d="M366 78L398 78"/>
+    <path class="f" d="M404 78L397.6 80.7L397.6 75.3Z"/>
+    <rect class="w" x="404" y="52" width="122" height="52" rx="3"/>
+    <text x="465" y="75" text-anchor="middle">Digital</text>
+    <text x="465" y="92" text-anchor="middle">baseband</text>
+    <text x="100" y="48" text-anchor="middle">LNA</text>
+    <text x="176" y="54" text-anchor="middle">Mixer</text>
+    <text x="240" y="48" text-anchor="middle">VGA</text>
+    <rect class="w" x="132" y="144" width="88" height="38" rx="3"/>
+    <text x="176" y="167.5" text-anchor="middle">LO (PLL)</text>
+    <path class="w" d="M176 144L176 100"/>
+    <path class="f" d="M176 93L178.7 99.4L173.3 99.4Z"/>
+    <path class="w" d="M92 163L124 163"/>
+    <path class="f" d="M131 163L124.6 165.7L124.6 160.3Z"/>
+    <text x="86" y="167.5" text-anchor="end" class="s">Reference</text>
+    <text x="14" y="120" class="s m">Ka-band RF</text>
+    <text x="232" y="122" class="s m">IF or baseband</text>
   </svg>
+  <figcaption style="text-align:left"><strong>Fig. 1.</strong> Ka-band receive chain. The low-noise amplifier largely sets the noise figure, the mixer translates the signal to IF or baseband with the local oscillator, and a variable-gain amplifier scales it for the ADC. Every receive and transmit path depends on the same LO.</figcaption>
 </figure>
 
 Most modern Ka-band ground terminal transceivers use a heterodyne or direct-conversion architecture. The receive chain runs: antenna → LNA → mixer (downconversion from Ka-band to IF or baseband) → variable gain amplifier → ADC → digital baseband. The transmit chain mirrors this, with a PA at the output stage.
@@ -46,7 +58,7 @@ At Ka-band (17–21 GHz downlink, 27–31 GHz uplink for most SATCOM allocations
 
 **Path loss.** Free-space path loss scales as the square of frequency. At 30 GHz you're already fighting roughly 20 dB more loss than at 3 GHz. This puts heavy pressure on both the LNA noise figure on receive and the PA output power and efficiency on transmit. A 1 dB improvement in LNA NF directly improves link margin by 1 dB — which is why the LNA is the most specification-sensitive block in the receive chain.
 
-**Local oscillator phase noise.** The LO is the frequency reference of the transceiver — any phase noise it carries corrupts the demodulated constellation at baseband. An LO that's adequate for QPSK becomes a bottleneck when you're trying to sustain 256APSK, which DVB-S2X now requires for high-throughput terminals. At 30 GHz, even a well-designed PLL accumulates more absolute phase error than at lower frequencies simply because the division ratio from a crystal reference is larger — multiply a 100 MHz reference up to 30 GHz and you've multiplied every noise contribution by 20·log(300) ≈ 49 dB.
+**Local oscillator phase noise.** The LO is the frequency reference of the transceiver — any phase noise it carries corrupts the demodulated constellation at baseband. An LO that's adequate for QPSK becomes a bottleneck when you're trying to sustain 256APSK, the densest constellation that DVB-S2X defines. At 30 GHz, even a well-designed PLL accumulates more absolute phase error than at lower frequencies simply because the division ratio from a crystal reference is larger — multiply a 100 MHz reference up to 30 GHz and you've raised the in-band phase noise of the reference by 20·log(300) ≈ 49.5 dB.
 
 **I/Q mismatch.** Direct-conversion architectures are attractive for integration density but sensitive to amplitude and phase imbalance between the I and Q paths. At Ka-band, even small layout asymmetries produce measurable EVM degradation. Calibration helps but costs area and power.
 
@@ -60,18 +72,36 @@ The penalty is that CMOS transistors have lower f<sub>max</sub> than SiGe HBTs a
 
 ## The LEO problem
 
-<figure>
-  <svg viewBox="0 0 720 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:720px;font-family:monospace;font-size:11px;">
-    <circle cx="360" cy="160" r="50" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5"/>
-    <text x="360" y="164" text-anchor="middle" fill="currentColor" font-size="12">EARTH</text>
-    <path d="M 100 60 Q 360 -30 620 60" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.4"/>
-    <text x="360" y="18" text-anchor="middle" fill="currentColor" opacity="0.5">GEO ~35,786 km — stationary</text>
-    <path d="M 180 95 Q 360 40 540 95" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
-    <text x="360" y="58" text-anchor="middle" fill="currentColor" opacity="0.6">LEO ~550 km — moving at 7.5 km/s</text>
-    <rect x="330" y="108" width="60" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"/>
-    <text x="360" y="122" text-anchor="middle" fill="currentColor" opacity="0.4">Terminal</text>
-    <text x="360" y="175" text-anchor="middle" fill="currentColor" opacity="0.35" font-size="10">GEO: fixed beam pointing. LEO: continuous electronic steering required.</text>
+<figure id="fig-satcom-2">
+  <svg class="bf" viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Low Earth orbit and geostationary orbit drawn to scale" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;overflow:visible">
+    <style>.bf{font-size:13px;--a:#1c5aa0;--b:#b0450c;font-variant-numeric:tabular-nums}[data-theme="academic-dark"] .bf{--a:#7fb5ec;--b:#f0a35e}.bf text{fill:currentColor;stroke:none}.bf .w{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.bf .t{stroke-width:1}.bf .k{stroke-width:2.2}.bf .d{stroke-dasharray:5 4}.bf .g{fill:none;stroke:currentColor;stroke-width:1;opacity:.13}.bf .f{fill:currentColor;stroke:none}.bf .ca{stroke:var(--a)}.bf .cb{stroke:var(--b)}.bf .fa{fill:var(--a)}.bf .fb{fill:var(--b)}.bf text.fa{fill:var(--a)}.bf text.fb{fill:var(--b)}.bf .lt{fill-opacity:.16}.bf .m{opacity:.72}.bf .i{font-style:italic}.bf .s{font-size:.86em}.bf .u{font-size:.72em}.bf .h{font-weight:600}@media (max-width:560px){.bf{font-size:15px}}</style>
+    <circle cx="84" cy="120" r="66.4" class="f" style="opacity:.1"/>
+    <circle class="w" cx="84" cy="120" r="66.4"/>
+    <text x="84" y="124.5" text-anchor="middle">Earth</text>
+    <circle class="w t ca" cx="84" cy="120" r="72.1"/>
+    <path class="w t d cb" d="M509.1 10A439.1 439.1 0 0 1 509.1 230"/>
+    <path class="w t cb" d="M150.4 120L514.1 120"/>
+    <path class="w t ca" d="M150.4 120L153.6 101.3"/>
+    <rect class="f" x="147.4" y="117" width="6" height="6"/>
+    <rect class="fb" x="519.1" y="116" width="8" height="8"/>
+    <path class="w k cb" d="M523.1 105L523.1 115"/>
+    <path class="w k cb" d="M523.1 125L523.1 135"/>
+    <circle class="fa" cx="153.6" cy="101.3" r="3"/>
+    <path class="fa" d="M128.4 63.2L135.1 65L131.8 69.3Z"/>
+    <path class="w t" d="M155.6 98.3L204 62"/>
+    <text x="208" y="60" class="fa">LEO satellite, ~550 km up,</text>
+    <text x="208" y="77" class="fa">moving at 7.5 km/s</text>
+    <text x="356.8" y="111" text-anchor="middle" class="fb">35,786 km</text>
+    <text x="511.1" y="154" text-anchor="end" class="fb">GEO satellite,</text>
+    <text x="511.1" y="171" text-anchor="end" class="fb">fixed in the sky</text>
+    <path class="w t" d="M153.4 124L176 168"/>
+    <text x="180" y="177">Ground terminal</text>
+    <path class="w t" d="M210 216L314.2 216"/>
+    <path class="w t" d="M210 212L210 220"/>
+    <path class="w t" d="M314.2 212L314.2 220"/>
+    <text x="322.2" y="220.5" class="s">10,000 km</text>
   </svg>
+  <figcaption style="text-align:left"><strong>Fig. 2.</strong> The two orbits drawn to scale, with an Earth radius of 6371 km. A geostationary satellite sits 35,786 km up and holds its place in the sky, so the beam is pointed once. A LEO satellite at about 550 km crosses the sky at 7.5 km/s, so the terminal has to steer its beam continuously.</figcaption>
 </figure>
 
 Geostationary satellites sit at 35,786 km and don't move relative to the ground — beam pointing is a one-time calibration. LEO constellations (Starlink, OneWeb, and their successors) orbit at 500–1,200 km. From a ground terminal's perspective, the satellite is continuously moving across the sky. A terminal serving a LEO constellation must use electronically steered phased arrays that can redirect the beam in microseconds.
@@ -84,13 +114,13 @@ Phase shifter design is another constraint. Analog phase shifters based on varac
 
 From an IC design perspective, these are the problems without consensus solutions:
 
-**LO synthesis at mm-wave with low phase noise and low power.** A fractional-N PLL synthesizing 30 GHz from a 100 MHz crystal uses a divide ratio of 300. Every noise contribution from the reference and PLL loop filter gets multiplied by ~49 dB. Sub-integer spur management and Σ-Δ quantization noise in the fractional divider both become critical. Injection-locked oscillators and sub-harmonic techniques offer paths to lower power, but at the cost of reduced lock range and less frequency agility [[3]](#references).
+**LO synthesis at mm-wave with low phase noise and low power.** A fractional-N PLL synthesizing 30 GHz from a 100 MHz crystal uses a divide ratio of 300. In-band noise from the reference, phase detector and divider is raised by about 49.5 dB at the output. Sub-integer spur management and Σ-Δ quantization noise in the fractional divider both become critical. Injection-locked oscillators and sub-harmonic techniques offer paths to lower power, but at the cost of reduced lock range and less frequency agility [[3]](#references).
 
 **PA efficiency at Ka-band in CMOS.** Power-added efficiency for CMOS PAs at Ka-band typically sits in the 20–35% range, compared to 40–50% achievable in GaAs. For phased-array element budgets, this delta matters enormously. Outphasing, Doherty, and envelope tracking architectures all have mm-wave implementations in the literature, but none has cleanly solved the efficiency-linearity trade-off at the required power levels for high-order modulation.
 
 **Wideband operation for multi-orbit terminals.** A terminal that can serve both GEO (narrow beam, high EIRP, tight phase noise) and LEO (wide scan, lower per-element power, fast frequency switching) has a very different specification set than one optimised for either. The LO synthesizer must cover a wide frequency range while maintaining phase noise performance across the band — a fundamentally difficult combination.
 
-**Doppler in LEO.** A satellite at 7.5 km/s relative to the ground produces significant Doppler shift at Ka-band — on the order of several MHz — that the receiver's carrier tracking loop must acquire and follow continuously. This places requirements on loop bandwidth and VCO tuning range that interact directly with phase noise optimisation.
+**Doppler in LEO.** A satellite at 7.5 km/s relative to the ground produces significant Doppler shift at Ka-band — up to roughly ±700 kHz on a 30 GHz carrier, changing sign during each pass — that the receiver's carrier tracking loop must acquire and follow continuously. This places requirements on loop bandwidth and VCO tuning range that interact directly with phase noise optimisation.
 
 ---
 

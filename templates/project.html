@@ -16,7 +16,7 @@
 
   <!-- Header -->
   {% set cat = page.category | default("Project") %}
-  {% set cat_color = 'accent' if ('IC' in cat or 'Analog' in cat) else ('primary' if 'Digital' in cat else 'plum') %}
+  {% set cat_color = 'primary' %}
   <header class="mb-12">
     <!-- Colored category badge -->
     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-medium mb-4
@@ -57,7 +57,7 @@
   <!-- Body -->
   {% if content %}
   <div id="toc-mount"></div>
-  <div id="project-content" class="prose prose-sm md:prose-base max-w-3xl text-justify
+  <div id="project-content" class="prose prose-sm md:prose-base max-w-3xl
               prose-a:text-primary prose-a:no-underline hover:prose-a:underline
               prose-headings:font-heading prose-headings:font-semibold prose-headings:tracking-tight
               prose-headings:text-left
@@ -73,7 +73,7 @@
       var mount = document.getElementById('toc-mount');
       if (!content || !mount) return;
       var headings = content.querySelectorAll('h2, h3');
-      if (headings.length < 2) return;
+      if (headings.length < 4) return;
       headings.forEach(function(h, i) {
         if (!h.id) {
           h.id = 'h-' + i + '-' + h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -124,7 +124,7 @@
   <div id="lightbox-backdrop" onclick="closeLightbox()"></div>
   <div id="lightbox-content">
     <button id="lightbox-close" onclick="closeLightbox()" aria-label="Close">✕</button>
-    <img id="lightbox-img" src="" alt="">
+    <img id="lightbox-img" alt="">
   </div>
 </div>
 

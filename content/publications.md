@@ -19,7 +19,7 @@ publications:
 
   - title: "Performance Analysis of LC Tank VCO-Based ADC and Current Starved VCO-Based ADC"
     abbr: "NKCon"
-    authors: "Devesh Bhaskaran et al."
+    authors: "Y. V. Sridattatreya, Devesh Bhaskaran, et al."
     venue: "IEEE North Karnataka Subsection Flagship International Conference (NKCon)"
     year: 2025
     doi: "10.1109/NKCon66957.2025.11345792"

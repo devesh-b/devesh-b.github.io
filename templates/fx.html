@@ -1,0 +1,126 @@
+<canvas id="backdrop" aria-hidden="true"></canvas>
+<script>
+(function () {
+  var c = document.getElementById('backdrop'), x = c.getContext('2d');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W, H, stars = [], t = 0;
+  function size() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    stars = [];
+    for (var i = 0, n = Math.min(70, W * H / 16000); i < n; i++)
+      stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() + 0.2, v: Math.random() * 0.1 + 0.02 });
+  }
+  function frame() {
+    var dark = document.documentElement.getAttribute('data-color-scheme') === 'dark';
+    var ink = dark ? '#9db8d6' : '#3b4a66';
+    t += 0.008;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = ink;
+    var base = dark ? 0.35 : 0.18;
+    stars.forEach(function (s) {
+      if (!still) s.y -= s.v;
+      if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; }
+      var quiet = Math.max(0, s.x / W - 0.5) * Math.max(0, 0.5 - s.y / H) * 4;
+      x.globalAlpha = base * (1 - 0.85 * Math.min(1, quiet * 1.6));
+      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.3); x.fill();
+    });
+    x.globalAlpha = 1;
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', function () { size(); if (still) frame(); });
+  frame();
+
+  document.addEventListener('DOMContentLoaded', function () {
+  // Home: signal pulses along the traces of the hero artwork, parallax, pointer light, timeline fill.
+  var pc = document.getElementById('pulses'), data = document.getElementById('hero-paths');
+  if (pc && data) {
+    var D = JSON.parse(data.textContent), cam = D.cam, px = pc.getContext('2d'), hero = pc.closest('.db-hero'), move = pc.parentNode;
+    var cp = Math.cos(cam.p), sp = Math.sin(cam.p), PW, PH, dpr, live = [], seen = true, last = 0, mx = 0, my = 0, tx = 0, ty = 0;
+    function fit() { dpr = Math.min(devicePixelRatio || 1, 2); PW = pc.clientWidth; PH = pc.clientHeight; pc.width = PW * dpr; pc.height = PH * dpr; px.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function proj(X, Y) {
+      var vx = X - cam.c[0], vy = Y - cam.c[1], vz = 0.03 - cam.c[2], zc = vy * cp - vz * sp, yc = vy * sp + vz * cp;
+      var u = cam.f * vx / zc, v = cam.f * yc / zc * cam.a, s = Math.max(PW / cam.a, PH), iw = s * cam.a;
+      return [(PW - iw) / 2 + (u + 1) / 2 * iw, (PH - s) / 2 + (1 - v) / 2 * s, zc];
+    }
+    // Longer traces carry more traffic, so the eye finds the pulses on the main buses.
+    var total = 0, due = 0, lens = D.paths.map(function (q) { var l = Math.hypot(q[2] - q[0], q[3] - q[1]); total += l; return l; });
+    function spawn() {
+      var r = Math.random() * total, i = 0;
+      while (i < lens.length - 1 && (r -= lens[i]) > 0) i++;
+      var q = D.paths[i], rev = Math.random() < 0.5;
+      live.push({ q: rev ? [q[2], q[3], q[0], q[1]] : q, len: lens[i], s: 0, v: 1.7 + Math.random() * 2.1 });
+    }
+    function pulses(now) {
+      var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      tx += (mx - tx) * 0.05; ty += (my - ty) * 0.05;
+      move.style.transform = 'translate3d(' + (-tx * 14).toFixed(2) + 'px,' + (scrollY * 0.28 - ty * 8).toFixed(2) + 'px,0)';
+      px.clearRect(0, 0, PW, PH);
+      if (seen) {
+        due -= dt;
+        if (due <= 0 && live.length < (PW < 700 ? 6 : 10)) { spawn(); due = 0.15 + Math.random() * 0.45; }
+        var dark = document.documentElement.getAttribute('data-color-scheme') === 'dark', rgb = dark ? '225,238,255' : '44,62,80';
+        px.lineCap = 'round';
+        live = live.filter(function (p) {
+          p.s += p.v * dt;
+          var tail = 2.6, a = Math.max(0, p.s - tail) / p.len, b = Math.min(1, p.s / p.len);
+          if (a >= 1) return false;
+          var q = p.q, A = proj(q[0] + (q[2] - q[0]) * a, q[1] + (q[3] - q[1]) * a), B = proj(q[0] + (q[2] - q[0]) * b, q[1] + (q[3] - q[1]) * b);
+          var g = px.createLinearGradient(A[0], A[1], B[0], B[1]), k = Math.min(1, 9 / B[2]);
+          g.addColorStop(0, 'rgba(' + rgb + ',0)'); g.addColorStop(1, 'rgba(' + rgb + ',' + (0.4 + 0.5 * k).toFixed(2) + ')');
+          var sc = Math.max(PW, 900) / 1600;
+          px.strokeStyle = g; px.lineWidth = Math.max(1.4, 44 / B[2] * sc); px.beginPath(); px.moveTo(A[0], A[1]); px.lineTo(B[0], B[1]); px.stroke();
+          if (dark) {
+            var hr = Math.max(5, 230 / B[2] * sc), halo = px.createRadialGradient(B[0], B[1], 0, B[0], B[1], hr);
+            halo.addColorStop(0, 'rgba(' + rgb + ',' + (0.55 * k + 0.15).toFixed(2) + ')'); halo.addColorStop(0.25, 'rgba(' + rgb + ',' + (0.16 * k + 0.05).toFixed(2) + ')'); halo.addColorStop(1, 'rgba(' + rgb + ',0)');
+            px.fillStyle = halo; px.beginPath(); px.arc(B[0], B[1], hr, 0, 6.3); px.fill();
+          }
+          return true;
+        });
+      }
+      requestAnimationFrame(pulses);
+    }
+    fit(); addEventListener('resize', fit);
+    if (!still) {
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(hero);
+      if (matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+      requestAnimationFrame(pulses);
+    }
+  }
+  document.addEventListener('pointermove', function (e) {
+    var t = e.target.closest && e.target.closest('.tilt'); if (!t) return;
+    var r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+  var tl = document.getElementById('timeline');
+  if (tl && !still) {
+    var items = tl.querySelectorAll('.tl-item');
+    var fill = function () {
+      var r = tl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * 0.62 - r.top) / r.height));
+      tl.style.setProperty('--p', p.toFixed(3));
+      items.forEach(function (it) { it.classList.toggle('on', it.getBoundingClientRect().top < innerHeight * 0.62); });
+    };
+    addEventListener('scroll', fill, { passive: true }); fill();
+  } else if (tl) { tl.querySelectorAll('.tl-item').forEach(function (it) { it.classList.add('on'); }); }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (still) return;
+    if ('IntersectionObserver' in window) {
+      var up = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); up.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.rise').forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); up.observe(el); } });
+    }
+    var typed = document.getElementById('typed');
+    if (typed && !still) {
+      var words = JSON.parse(typed.dataset.words), w = 0, n = words[0].length, dir = -1, hold = 30;
+      setInterval(function () {
+        if (hold-- > 0) return;
+        n += dir; typed.textContent = words[w].slice(0, n);
+        if (n === 0) { dir = 1; w = (w + 1) % words.length; }
+        if (n === words[w].length && dir === 1) { dir = -1; hold = 32; }
+      }, 55);
+    }
+  });
+})();
+</script>
